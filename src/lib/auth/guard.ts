@@ -1,7 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { getSession } from "./session";
-import type { AdminSession } from "./token";
+import { SESSION_EXPIRED_PARAM, type AdminSession } from "./token";
 
 /**
  * 관리자 인증 확인 (Data Access Layer).
@@ -9,6 +9,7 @@ import type { AdminSession } from "./token";
  */
 export async function requireAdmin(): Promise<AdminSession> {
   const session = await getSession();
-  if (!session) redirect("/admin/login");
+  // 서명은 맞지만 무효가 된 세션(비밀번호 변경 등): proxy 가 쿠키를 지우고 로그인 화면을 보여 준다
+  if (!session) redirect(`/admin/login?${SESSION_EXPIRED_PARAM}=1`);
   return session;
 }

@@ -4,6 +4,7 @@ import { updateTag } from "next/cache";
 import { recordAudit } from "@/lib/audit/record";
 import { requireAdmin } from "@/lib/auth/guard";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
+import { createSession } from "@/lib/auth/session";
 import { cacheTags } from "@/lib/cache/tags";
 import {
   homeSectionLabel,
@@ -109,7 +110,13 @@ export async function changePasswordAction(
       fieldErrors: { currentPassword: ["현재 비밀번호가 올바르지 않습니다."] },
     };
   }
-  await updateAdminPassword(admin.id, await hashPassword(parsed.data.newPassword));
+  const newHash = await hashPassword(parsed.data.newPassword);
+  await updateAdminPassword(admin.id, newHash);
+  // 다른 브라우저·기기의 기존 로그인은 끊기고, 지금 브라우저만 새 비밀번호 기준으로 다시 발급
+  await createSession(
+    { userId: admin.id, username: admin.username, displayName: admin.displayName },
+    newHash,
+  );
   await recordAudit({
     action: "auth.password_change",
     target: `admin_users:${admin.id}`,
@@ -117,6 +124,7 @@ export async function changePasswordAction(
   });
   return {
     ok: true,
-    message: "비밀번호를 변경했습니다. 다음 로그인부터 새 비밀번호를 사용하세요.",
+    message:
+      "비밀번호를 변경했습니다. 다른 브라우저·기기의 로그인은 모두 끊겼으며, 다음 로그인부터 새 비밀번호를 사용하세요.",
   };
 }
