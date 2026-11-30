@@ -2,15 +2,54 @@
  * 초기 데이터 스크립트:  npm run db:seed
  * - 관리자 계정이 없을 때 .env 의 ADMIN_USERNAME / ADMIN_PASSWORD 로 생성
  * - 기능 확인용 샘플 데이터(비활성 팝업 1건)를 생성
+ * - 메인 비주얼 기본 사진 2장(seed-assets/hero)을 업로드 파일로 등록 — 슬라이드가 하나도 없을 때만
  *
  * ⚠️ 게시글·통계 등 실제 콘텐츠는 공식 자료로만 등록한다. 샘플 게시글은 만들지 않는다.
  */
 import "../env/load-cli";
 import { eq } from "drizzle-orm";
+import { randomBytes } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { hashPassword, verifyPassword } from "../auth/password";
 import { createDatabase } from "./factory";
 import { allSystemChartDefaults } from "../content/system-charts";
-import { adminUsers, chartDatasets, popups } from "./schema";
+import { adminUsers, chartDatasets, files, heroSlides, popups } from "./schema";
+
+/** 메인 비주얼 기본 사진 — 관리자 > 메인 비주얼에서 업로드한 사진과 똑같이 /files/{id} 로 등록한다 */
+const DEFAULT_HERO_SLIDES = [
+  { file: "esg.jpg", mimeType: "image/jpeg", imageAlt: "ESG" },
+  { file: "chungnam-2045.png", mimeType: "image/png", imageAlt: "2045 충남 탄소중립" },
+] as const;
+
+const SEED_ASSET_DIR = path.join(process.cwd(), "src", "lib", "db", "seed-assets", "hero");
+
+/** src/lib/uploads/storage.ts 와 같은 위치·파일명 규칙 (그 모듈은 server-only 라 스크립트에서 쓸 수 없음) */
+const UPLOAD_DIR = process.env.UPLOAD_DIR
+  ? path.resolve(process.env.UPLOAD_DIR)
+  : path.join(process.cwd(), "data", "uploads");
+
+async function seedHeroSlides(db: ReturnType<typeof createDatabase>) {
+  if ((await db.$count(heroSlides)) > 0) return;
+  await mkdir(UPLOAD_DIR, { recursive: true });
+  for (const slide of DEFAULT_HERO_SLIDES) {
+    const bytes = await readFile(path.join(SEED_ASSET_DIR, slide.file));
+    const storageKey = `${randomBytes(16).toString("hex")}${path.extname(slide.file)}`;
+    await writeFile(path.join(UPLOAD_DIR, storageKey), bytes);
+    const [file] = await db
+      .insert(files)
+      .values({
+        storageKey,
+        originalName: slide.file,
+        mimeType: slide.mimeType,
+        size: bytes.length,
+        kind: "image",
+      })
+      .returning({ id: files.id });
+    await db.insert(heroSlides).values({ imageUrl: `/files/${file.id}`, imageAlt: slide.imageAlt });
+  }
+  console.log(`✔ 메인 비주얼 기본 사진 ${DEFAULT_HERO_SLIDES.length}장 등록`);
+}
 
 async function main() {
   const db = createDatabase();
@@ -63,6 +102,8 @@ async function main() {
     .onConflictDoNothing({ target: chartDatasets.slug })
     .returning({ id: chartDatasets.id });
   if (inserted.length > 0) console.log(`✔ 홈페이지 고정 도표·자료 ${inserted.length}건 생성`);
+
+  await seedHeroSlides(db);
 }
 
 main()
