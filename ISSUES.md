@@ -22,7 +22,7 @@
 **추가**
 - `Dockerfile`·`docker-compose.yml`·`.dockerignore`·`docker/entrypoint.sh`: Node.js 22 + SQLite 단일 컨테이너로 운영 모드 실행 (TECH-002)
   - 시작 시 마이그레이션, 최초 1회만 관리자 시드(`data/.seeded` 표식), DB·업로드는 `ccnc-data` 볼륨(`/app/data`)
-  - 빌드는 임시 DB(`/tmp/build.db`)로 마이그레이션해 이미지에 DB 를 넣지 않음. `NEXT_PUBLIC_SITE_URL` 은 빌드 인자
+  - Next.js 빌드는 컨테이너 첫 시작 때 실제 DB 로 실행 (빈 DB 로 이미지를 빌드하면 미리 만든 메인 화면에 메인 비주얼이 빠져 최대 1일 캐시되던 문제)
 - README 「Docker 로 실행」 안내
 - 기본 시드에 메인 비주얼 사진 2장(ESG, 2045 충남 탄소중립) 추가: `src/lib/db/seed-assets/hero/`의 사진을 업로드 파일(`/files/{id}`)로 등록. 슬라이드가 하나도 없을 때만 넣음
 - `.gitattributes`: `*.sh` 는 LF 유지. Dockerfile 에서도 시작 스크립트의 CRLF 를 제거 (Windows 에서 `exec ... no such file or directory` 로 시작 실패하던 문제)
