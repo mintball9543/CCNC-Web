@@ -29,6 +29,8 @@ COPY --chown=node:node package.json package-lock.json ./
 RUN npm ci --include=dev && npm cache clean --force
 COPY --chown=node:node . .
 
+# 시작 스크립트가 데이터 폴더 소유자를 맞춘 뒤 node 계정으로 바꿔 실행한다.
+USER root
 # DB 파일(data/ccnc.db)과 업로드 파일(data/uploads)이 모두 여기에 저장된다.
 VOLUME ["/app/data"]
 EXPOSE 3000
