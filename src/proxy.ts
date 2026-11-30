@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { decodeSession, SESSION_COOKIE } from "@/lib/auth/token";
+import { decodeSession, SESSION_COOKIE, SESSION_EXPIRED_PARAM } from "@/lib/auth/token";
 import { logAdminView } from "@/lib/proxy/admin-view";
 import { isHiddenMenuPath } from "@/lib/proxy/hidden-menu";
 
@@ -21,7 +21,16 @@ export async function proxy(request: NextRequest) {
       loginUrl.searchParams.set("next", `${pathname}${search}`);
       return NextResponse.redirect(loginUrl);
     }
-    if (session && isLoginPage) return NextResponse.redirect(new URL("/admin", request.url));
+    if (session && isLoginPage) {
+      // 비밀번호 변경 등으로 서버에서 무효가 된 세션 → 쿠키를 지우고 로그인 화면 표시 (리디렉션 반복 방지)
+      if (request.nextUrl.searchParams.has(SESSION_EXPIRED_PARAM)) {
+        const response = NextResponse.next();
+        response.cookies.delete(SESSION_COOKIE);
+        response.headers.set("X-Robots-Tag", "noindex, nofollow");
+        return response;
+      }
+      return NextResponse.redirect(new URL("/admin", request.url));
+    }
     const response = NextResponse.next();
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;

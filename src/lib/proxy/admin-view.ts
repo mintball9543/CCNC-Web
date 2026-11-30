@@ -4,6 +4,7 @@
  */
 import type { NextRequest } from "next/server";
 import { ipFromHeaders } from "@/lib/audit/ip";
+import { getLimiter } from "@/lib/auth/rate-limit";
 import { insertAuditLog } from "@/lib/repositories/audit.repository";
 import { getProxyDb } from "./db";
 
@@ -19,9 +20,16 @@ export function isPrefetchRequest(headers: Pick<Headers, "get" | "has">): boolea
 export async function logAdminView(request: NextRequest, adminId: number | null): Promise<void> {
   if (request.method !== "GET" || isPrefetchRequest(request.headers)) return;
   const { pathname, search } = request.nextUrl;
+  const ip = ipFromHeaders(request.headers);
+  if (!adminId) {
+    // 로그인 전 접근은 IP 당 15분에 30건까지만 기록 (반복 요청으로 DB 가 불어나는 것 방지)
+    const limiter = getLimiter("admin-view-anonymous", 30, 15 * 60 * 1000);
+    if (limiter.blockedFor(ip) > 0) return;
+    limiter.fail(ip);
+  }
   try {
     await insertAuditLog(getProxyDb(), {
-      ip: ipFromHeaders(request.headers),
+      ip,
       userAgent: request.headers.get("user-agent")?.slice(0, 300) ?? null,
       adminId,
       category: "view",
