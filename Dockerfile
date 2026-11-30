@@ -32,7 +32,9 @@ ENV NODE_ENV=production \
 # 마이그레이션·시드(tsx)가 devDependencies 에 있어 node_modules 를 그대로 가져온다.
 COPY --from=build --chown=node:node /app /app
 COPY --chown=node:node docker/entrypoint.sh /usr/local/bin/ccnc-entrypoint
-RUN chmod +x /usr/local/bin/ccnc-entrypoint \
+# Windows 에서 CRLF 로 받아진 경우에도 실행되도록 줄바꿈을 LF 로 맞춘다.
+RUN sed -i 's/\r$//' /usr/local/bin/ccnc-entrypoint \
+    && chmod +x /usr/local/bin/ccnc-entrypoint \
     && mkdir -p /app/data \
     && chown node:node /app/data
 USER node

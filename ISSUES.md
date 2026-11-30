@@ -24,6 +24,7 @@
   - 시작 시 마이그레이션, 최초 1회만 관리자 시드(`data/.seeded` 표식), DB·업로드는 `ccnc-data` 볼륨(`/app/data`)
   - 빌드는 임시 DB(`/tmp/build.db`)로 마이그레이션해 이미지에 DB 를 넣지 않음. `NEXT_PUBLIC_SITE_URL` 은 빌드 인자
 - README 「Docker 로 실행」 안내
+- `.gitattributes`: `*.sh` 는 LF 유지. Dockerfile 에서도 시작 스크립트의 CRLF 를 제거 (Windows 에서 `exec ... no such file or directory` 로 시작 실패하던 문제)
 
 ### 2026-11-25 — 관리자 사이드바와 본문 스크롤 분리
 
