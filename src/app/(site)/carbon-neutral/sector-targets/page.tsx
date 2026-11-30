@@ -145,6 +145,7 @@ export default function Page() {
       <p className="rounded-2xl bg-muted px-5 py-4 text-sm leading-relaxed">{SECTOR_INTRO_NOTE}</p>
       <Tabs
         label="부문 선택"
+        floating={{ heading: "부문 바로가기", buttonLabel: "부문" }}
         tabs={SECTOR_TARGETS.map((sector) => ({
           id: sector.key,
           label: sector.label,
