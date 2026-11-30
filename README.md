@@ -56,7 +56,7 @@ docker compose logs -f web    # 실행 기록 보기
 docker compose down           # 중지 (데이터는 남음)
 ```
 
-- 컨테이너가 시작될 때마다 DB 마이그레이션을 실행하고, **처음 한 번만** `.env` 의 관리자 계정으로 시드합니다.
+- 컨테이너가 시작될 때마다 DB 마이그레이션을 실행하고, **처음 한 번만** `.env` 의 관리자 계정과 메인 비주얼 기본 사진 2장으로 시드합니다.
 - DB(`ccnc.db`)와 업로드 파일은 `ccnc-data` 볼륨의 `/app/data` 에 저장되어 컨테이너를 다시 만들어도 유지됩니다. 컨테이너 안의 `DATABASE_URL`·`UPLOAD_DIR` 은 이 위치로 고정됩니다.
 - `NEXT_PUBLIC_SITE_URL` 은 빌드할 때 들어가므로, 바꾼 뒤에는 `docker compose up -d --build` 로 다시 빌드합니다.
 - 포트를 바꾸려면 `.env` 에 `WEB_PORT=8080` 처럼 지정합니다.
