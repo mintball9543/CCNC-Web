@@ -4,8 +4,8 @@ export const HOME_SECTIONS = [
   { key: "latestPosts", label: "공지사항·보도자료", hint: "최근 게시글" },
   { key: "activityGallery", label: "활동 갤러리", hint: "최근 활동 사진" },
   { key: "quickLinks", label: "주요사업·참여 바로가기", hint: "주요사업·참여·실천 메뉴" },
-  { key: "stats", label: "숫자로 보는 센터", hint: "수치 관리" },
   { key: "carbonData", label: "데이터로 보는 충남 탄소중립", hint: "충남 탄소중립 도표" },
+  { key: "stats", label: "숫자로 보는 센터", hint: "수치 관리" },
   { key: "relatedSites", label: "관련 사이트", hint: "관련 기관 로고" },
 ] as const;
 

@@ -2,8 +2,15 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_HOME_SECTION_ORDER, normalizeHomeSectionOrder } from "./home-sections";
 
 describe("normalizeHomeSectionOrder", () => {
-  it("기본 순서: 공지·보도 → 활동 갤러리 → 나머지", () => {
-    expect(DEFAULT_HOME_SECTION_ORDER.slice(0, 2)).toEqual(["latestPosts", "activityGallery"]);
+  it("기본 순서: 공지·보도 → 활동 갤러리 → 바로가기 → 도표 → 숫자로 보는 센터 → 관련 사이트", () => {
+    expect(DEFAULT_HOME_SECTION_ORDER).toEqual([
+      "latestPosts",
+      "activityGallery",
+      "quickLinks",
+      "carbonData",
+      "stats",
+      "relatedSites",
+    ]);
     expect(normalizeHomeSectionOrder(null)).toEqual(DEFAULT_HOME_SECTION_ORDER);
   });
 
