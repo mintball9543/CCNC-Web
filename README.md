@@ -62,7 +62,7 @@ docker compose down           # 중지 (데이터는 남음)
 - `.env` 를 바꾼 뒤에는 `docker compose up -d` 로 컨테이너를 새로 만듭니다. (`NEXT_PUBLIC_SITE_URL` 등도 이때 다시 빌드되어 반영)
 - 포트를 바꾸려면 `.env` 에 `WEB_PORT=8080` 처럼 지정합니다.
 - 운영 모드라 관리자 로그인 쿠키는 HTTPS 전용입니다. `http://localhost` 는 브라우저가 예외로 허용하지만, 서버에 올릴 때는 Nginx 등으로 HTTPS 를 붙여야 로그인됩니다.
-- 기존 DB 를 넣으려면: `docker compose cp ./data/ccnc.db web:/app/data/ccnc.db` 후 `docker compose up -d --force-recreate web` (공개 페이지를 새 DB 로 다시 빌드). 업로드 사진도 쓰려면 `docker compose cp ./data/uploads/. web:/app/data/uploads/` 도 함께 실행
+- 기존 DB 를 넣으려면: `docker compose cp ./data/ccnc.db web:/app/data/ccnc.db` 후 `docker compose up -d --force-recreate web` (공개 페이지를 새 DB 로 다시 빌드하고, 복사한 파일의 소유자도 자동으로 맞춤). 업로드 사진도 쓰려면 `docker compose cp ./data/uploads/. web:/app/data/uploads/` 도 함께 실행
 - 백업: `docker compose exec web node -e "require('@libsql/client').createClient({url:'file:/app/data/ccnc.db'}).execute(\"VACUUM INTO '/app/data/backup.db'\")"` 후 `docker compose cp web:/app/data/backup.db ./` (같은 이름의 backup.db 가 있으면 실패하므로 먼저 지웁니다)
 
 ### 주요 스크립트
