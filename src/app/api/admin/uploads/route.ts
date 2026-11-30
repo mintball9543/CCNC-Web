@@ -1,3 +1,4 @@
+import { isSameOrigin } from "@/lib/auth/same-origin";
 import { getSession } from "@/lib/auth/session";
 import * as fileRepository from "@/lib/repositories/file.repository";
 import { checkUpload, type UploadKind } from "@/lib/uploads/policy";
@@ -10,6 +11,9 @@ import type { UploadedFile } from "@/types";
  * multipart/form-data: file, kind("image" | "attachment")
  */
 export async function POST(request: Request) {
+  if (!isSameOrigin(request.headers)) {
+    return Response.json({ error: "허용되지 않은 요청입니다." }, { status: 403 });
+  }
   const session = await getSession();
   if (!session) return Response.json({ error: "로그인이 필요합니다." }, { status: 401 });
 

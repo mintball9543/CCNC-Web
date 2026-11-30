@@ -56,11 +56,10 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
   }
 
   loginLimiter().reset(ip);
-  await createSession({
-    userId: admin.id,
-    username: admin.username,
-    displayName: admin.displayName,
-  });
+  await createSession(
+    { userId: admin.id, username: admin.username, displayName: admin.displayName },
+    admin.passwordHash,
+  );
   await touchAdminLogin(admin.id);
   await recordAudit({ action: "auth.login", adminId: admin.id, summary: "관리자 로그인" });
   await pruneAuditLogs(db, new Date(Date.now() - AUDIT_RETENTION_DAYS * 24 * 60 * 60 * 1000)).catch(

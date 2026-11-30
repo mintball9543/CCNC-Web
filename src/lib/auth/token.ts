@@ -6,11 +6,18 @@ import { jwtVerify, SignJWT } from "jose";
 
 export const SESSION_COOKIE = "ccnc_admin_session";
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 8; // 8시간
+/** 무효 세션으로 로그인 화면에 보낼 때 붙이는 표시 — proxy 가 이 값을 보면 쿠키를 지운다 */
+export const SESSION_EXPIRED_PARAM = "expired";
 
 export interface AdminSession {
   userId: number;
   username: string;
   displayName: string;
+}
+
+/** 토큰에 담긴 세션 + 발급 당시 비밀번호 지문(sv). 비밀번호가 바뀌면 옛 토큰은 무효 */
+export interface SessionToken extends AdminSession {
+  sv: string | null;
 }
 
 const DEV_FALLBACK_SECRET = "ccnc-dev-only-secret-do-not-use-in-production-0000";
@@ -34,8 +41,8 @@ function getSecretKey(): Uint8Array {
   return new TextEncoder().encode(secret);
 }
 
-export async function encodeSession(session: AdminSession): Promise<string> {
-  return new SignJWT({ ...session })
+export async function encodeSession(session: AdminSession, sv: string): Promise<string> {
+  return new SignJWT({ ...session, sv })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(String(session.userId))
     .setIssuedAt()
@@ -43,7 +50,7 @@ export async function encodeSession(session: AdminSession): Promise<string> {
     .sign(getSecretKey());
 }
 
-export async function decodeSession(token: string | undefined): Promise<AdminSession | null> {
+export async function decodeSession(token: string | undefined): Promise<SessionToken | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, getSecretKey(), { algorithms: ["HS256"] });
@@ -58,6 +65,7 @@ export async function decodeSession(token: string | undefined): Promise<AdminSes
       userId: payload.userId,
       username: payload.username,
       displayName: payload.displayName,
+      sv: typeof payload.sv === "string" ? payload.sv : null,
     };
   } catch {
     return null;
