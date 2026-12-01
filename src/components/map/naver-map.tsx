@@ -3,7 +3,11 @@
 import Script from "next/script";
 import { MapPin } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { naverMapScriptSrc, type NaverMapConfig } from "@/lib/config/naver-map";
+import {
+  naverMapAuthFailureHint,
+  naverMapScriptSrc,
+  type NaverMapConfig,
+} from "@/lib/config/naver-map";
 
 /** 네이버 지도 JS API v3 중 이 화면에서 쓰는 부분만 타입으로 선언 */
 interface NaverMapsApi {
@@ -55,7 +59,11 @@ export function NaverMap({
   const [status, setStatus] = useState<Status>("loading");
 
   useEffect(() => {
-    window.navermap_authFailure = () => setStatus("failed");
+    window.navermap_authFailure = () => {
+      // 방문자에게는 일반 안내만, 원인(등록할 주소)은 콘솔로 — ISSUES.md TECH-017
+      console.error(naverMapAuthFailureHint(window.location.origin));
+      setStatus("failed");
+    };
     return () => {
       window.navermap_authFailure = undefined;
     };

@@ -189,7 +189,9 @@ GNB·모바일 메뉴·LNB·브레드크럼·페이지 제목·sitemap.xml이 �
 - `.env` 의 `NAVER_MAP_CLIENT_ID` 에 네이버 클라우드 플랫폼 Maps Application 의 Client ID 를 넣고 서버를 재시작합니다. (Client Secret 불필요)
 - 콘솔에서 Application 의 사용 API(Dynamic Map, Geocoding)와 Web 서비스 URL(운영 도메인, 개발 시 `http://localhost:3000`)을 등록해야 합니다.
 - 위치는 관리자 > 기관 정보의 주소로 찾습니다. 정확한 지점을 찍으려면 `NAVER_MAP_LAT`·`NAVER_MAP_LNG` 를 입력합니다.
-- 키가 없거나 인증에 실패하면 지도 대신 안내 문구와 '네이버 지도에서 보기' 링크만 보입니다. 점검: `npm run env:check`
+- 키가 없거나 인증에 실패하면 지도 대신 안내 문구와 '네이버 지도에서 보기' 링크만 보입니다. 점검: `npm run env:check` (등록할 주소도 알려 줌)
+- **임시주소(Cloudflare 터널 등)에서 "인증 실패"가 뜨면**: 그 주소가 Web 서비스 URL 에 없기 때문입니다. 브라우저 콘솔(F12)에 지금 접속한 주소가 찍히니, 그 주소(예: `https://xxxx.trycloudflare.com`)를 콘솔에 추가하세요. 반영까지 몇 분 걸릴 수 있습니다.
+  - 빠른 터널(`cloudflared tunnel --url`)은 실행할 때마다 주소가 바뀌어 매번 다시 등록해야 합니다. 검토 기간이 길면 `ccnc.or.kr` 을 Cloudflare 에 연결하고 이름 있는 터널로 `preview.ccnc.or.kr` 같은 고정 주소를 쓰는 것을 권장합니다.
 
 ### 업로드 파일
 
