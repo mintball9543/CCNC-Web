@@ -13,7 +13,7 @@ const round1 = (v: number) => Math.round(v * 10) / 10;
 export interface CarbonPlan {
   /** 기준연도 (예: "2018") */
   baseYear: string;
-  /** 중간 감축 목표 (예: 2030년 40%) */
+  /** 중간 감축 목표 (예: 2030년 43%) */
   targets: { year: string; rate: number }[];
   /** 탄소중립(순배출 0) 연도 */
   netZeroYear: string;
@@ -32,7 +32,7 @@ export function carbonPlan(data: StaticChart): CarbonPlan {
   };
 }
 
-/** "2018년 온실가스 배출량 대비 2030년까지 40% 감축, 2045년 탄소중립 실현" */
+/** "2018년 온실가스 배출량 대비 2030년까지 43% 감축, 2045년 탄소중립 실현" */
 export function carbonPlanGoal(plan: CarbonPlan): string {
   const targets = plan.targets.map((t) => `${t.year}년까지 ${t.rate}% 감축`).join(", ");
   return [
@@ -69,23 +69,44 @@ export interface PathwayPoint {
   rate?: number;
 }
 
-/** 실적(첫 연도~최신) → 중간 목표(기준연도 × (1 − 감축률)) → 탄소중립 순배출 0 */
-export function chungnamPathway(data: StaticChart, plan: CarbonPlan): PathwayPoint[] {
-  const totals = chungnamTotals(data);
-  const base = totals.find((t) => t.year === plan.baseYear);
-  return [
-    ...totals.map((t) => ({ year: t.year, value: t.total, kind: "actual" as const })),
-    // 기준연도 실적이 없으면 목표값을 계산할 수 없으므로 뺀다
-    ...(base
-      ? plan.targets.map((t) => ({
-          year: t.year,
-          value: round1(base.total * (1 - t.rate / 100)),
-          kind: "target" as const,
-          rate: t.rate,
-        }))
-      : []),
-    { year: plan.netZeroYear, value: 0, kind: "netZero" },
-  ];
+/**
+ * 감축 경로 — 기본계획의 감축 목표는 도 관리대상(지자체 관리권한: 건물·수송·농축수산·폐기물)
+ * 배출량 기준이다 (기본계획 2024.4, 153쪽·217~218쪽 표 5-1: 2018년 17,841.6천 톤 → 2030년 43.1% 감축).
+ * 관리자 '지자체 관리권한 부문 배출량 실적과 전망'의 연도 행(전망 제외)을 실적으로,
+ * 기준연도 실적 × (1 − 감축률)을 중간 목표로, 탄소중립 연도를 순배출 0으로 그린다.
+ * 천 톤 단위 자료는 백만 톤으로 바꾼다.
+ */
+export function chungnamPathway(
+  local: StaticChart,
+  plan: CarbonPlan,
+): { unit: string; points: PathwayPoint[] } {
+  const thousand = local.unit.includes("천");
+  const unit = thousand ? local.unit.replace("천", "백만") : local.unit;
+  const toUnit = (v: number) => round1(thousand ? v / 1000 : v);
+  const actual = local.rows
+    .filter((r) => /^\d{4}$/.test(r.label.trim()))
+    .map((r) => ({ year: r.label.trim(), raw: r.values[0] }))
+    .filter(
+      (r): r is { year: string; raw: number } =>
+        typeof r.raw === "number" && Number.isFinite(r.raw),
+    );
+  const base = actual.find((a) => a.year === plan.baseYear);
+  return {
+    unit,
+    points: [
+      ...actual.map((a) => ({ year: a.year, value: toUnit(a.raw), kind: "actual" as const })),
+      // 기준연도 실적이 없으면 목표값을 계산할 수 없으므로 뺀다
+      ...(base
+        ? plan.targets.map((t) => ({
+            year: t.year,
+            value: toUnit(base.raw * (1 - t.rate / 100)),
+            kind: "target" as const,
+            rate: t.rate,
+          }))
+        : []),
+      { year: plan.netZeroYear, value: 0, kind: "netZero" as const },
+    ],
+  };
 }
 
 export interface SectorShare {

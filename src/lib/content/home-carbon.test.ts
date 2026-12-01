@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CHUNGNAM_DIRECT_INDIRECT_CHART,
+  CHUNGNAM_LOCAL_OUTLOOK_DATA as LOCAL,
   CHUNGNAM_TARGETS_DATA,
   CHUNGNAM_TOTAL_DATA as DATA,
 } from "./carbon-info";
@@ -20,15 +21,15 @@ describe("메인 충남 탄소중립 데이터", () => {
   it("목표 자료에서 기본계획 목표 문구·이정표를 만든다 (기존 문구와 같음)", () => {
     expect(PLAN).toMatchObject({
       baseYear: "2018",
-      targets: [{ year: "2030", rate: 40 }],
+      targets: [{ year: "2030", rate: 43 }],
       netZeroYear: "2045",
     });
     expect(carbonPlanGoal(PLAN)).toBe(
-      "2018년 온실가스 배출량 대비 2030년까지 40% 감축, 2045년 탄소중립 실현",
+      "2018년 온실가스 배출량 대비 2030년까지 43% 감축, 2045년 탄소중립 실현",
     );
     expect(carbonPlanMilestones(PLAN)).toEqual([
       { year: "2018", label: "기준연도 배출량" },
-      { year: "2030", label: "40% 감축" },
+      { year: "2030", label: "43% 감축" },
       { year: "2045", label: "탄소중립 실현" },
     ]);
   });
@@ -52,25 +53,24 @@ describe("메인 충남 탄소중립 데이터", () => {
     });
   });
 
-  it("감축 경로: 실적 8년 → 2030 목표 47.1 → 2045 순배출 0", () => {
-    const path = chungnamPathway(DATA, PLAN);
-    expect(path.filter((p) => p.kind === "actual").map((p) => p.year)).toEqual([
-      "2016",
-      "2017",
-      "2018",
-      "2019",
-      "2020",
-      "2021",
-      "2022",
-      "2023",
+  it("감축 경로: 도 관리 부문 실적(전망 제외, 백만 톤) → 2030 목표 10.2 → 2045 순배출 0", () => {
+    const { unit, points } = chungnamPathway(LOCAL, PLAN);
+    expect(unit).toBe("백만 tCO₂eq");
+    expect(points.filter((p) => p.kind === "actual")).toEqual([
+      { year: "2016", value: 17.1, kind: "actual" },
+      { year: "2017", value: 17.5, kind: "actual" },
+      { year: "2018", value: 17.8, kind: "actual" },
+      { year: "2019", value: 17.4, kind: "actual" },
+      { year: "2020", value: 16.6, kind: "actual" },
     ]);
-    expect(path.find((p) => p.kind === "target")).toEqual({
+    // 기본계획 표 5-1: 2030년 목표 10,158.6천 톤 (43.1%) — 43% 적용 시 10,169.7천 톤
+    expect(points.find((p) => p.kind === "target")).toEqual({
       year: "2030",
-      value: 49.6,
+      value: 10.2,
       kind: "target",
-      rate: 40,
+      rate: 43,
     });
-    expect(path[path.length - 1]).toEqual({ year: "2045", value: 0, kind: "netZero" });
+    expect(points.at(-1)).toEqual({ year: "2045", value: 0, kind: "netZero" });
   });
 
   it("부문별 비중은 최신 연도 기준이고 합이 100% 이다", () => {
@@ -88,13 +88,13 @@ describe("메인 충남 탄소중립 데이터", () => {
       rows: [...DATA.rows, { label: "2024", values: [53, 8, 4.7, 3.6, 0.9, -2.0, 70.2] }],
     };
     expect(chungnamSectorShares(next)).toMatchObject({ year: "2024", total: 70.2 });
-    const path = chungnamPathway(next, PLAN);
-    expect(path.filter((p) => p.kind === "actual").at(-1)).toEqual({
-      year: "2024",
-      value: 70.2,
+    const local = { ...LOCAL, rows: [...LOCAL.rows, { label: "2021", values: [16400] }] };
+    const { points } = chungnamPathway(local, PLAN);
+    expect(points.filter((p) => p.kind === "actual").at(-1)).toEqual({
+      year: "2021",
+      value: 16.4,
       kind: "actual",
     });
-    expect(path.find((p) => p.kind === "target")?.value).toBe(49.6);
   });
 
   it("메인 직접배출량은 충남 직접·간접 자료의 최신 연도 직접배출량(발전 포함)이다", () => {
