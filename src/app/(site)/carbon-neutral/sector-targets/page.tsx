@@ -10,6 +10,10 @@ import {
   type SectorRecentStatus,
   type SectorTarget,
 } from "@/lib/content/carbon-info";
+import { SYSTEM_CHART_SLUGS } from "@/lib/config/charts";
+import { sectorEmissionView, type SectorEmissionView } from "@/lib/content/sector-emissions";
+import type { StaticChart } from "@/lib/content/carbon-info";
+import { getSystemChart } from "@/lib/queries/site";
 import { navMetadata } from "@/lib/seo";
 
 export const metadata = navMetadata("/carbon-neutral/sector-targets");
@@ -33,11 +37,19 @@ function DirectionList({ title, items }: { title: string; items: string[] }) {
   );
 }
 
-function RecentStatus({ id, status }: { id: string; status: SectorRecentStatus }) {
+function RecentStatus({
+  id,
+  heading,
+  status,
+}: {
+  id: string;
+  heading: string;
+  status: SectorRecentStatus | SectorEmissionView;
+}) {
   return (
     <section aria-labelledby={id}>
       <h3 id={id} className="mb-3 text-lg font-bold">
-        최근 추진 현황{" "}
+        {heading}{" "}
         <span className="ml-1 text-base font-medium text-muted-foreground">{status.title}</span>
       </h3>
       <div className="grid gap-4 sm:grid-cols-3">
@@ -69,8 +81,9 @@ function RecentStatus({ id, status }: { id: string; status: SectorRecentStatus }
   );
 }
 
-function SectorPanel({ sector }: { sector: SectorTarget }) {
+function SectorPanel({ sector, total }: { sector: SectorTarget; total: StaticChart }) {
   const recent = SECTOR_RECENT_STATUS[sector.key];
+  const emission = sectorEmissionView(sector.key, total);
   return (
     <div className="space-y-10">
       <div className="rounded-2xl bg-ci-navy px-6 py-7 text-white">
@@ -78,7 +91,13 @@ function SectorPanel({ sector }: { sector: SectorTarget }) {
         <p className="mt-1 text-xl font-bold sm:text-2xl">{sector.slogan}</p>
       </div>
 
-      {recent && <RecentStatus id={`${sector.key}-recent`} status={recent} />}
+      {emission && (
+        <RecentStatus id={`${sector.key}-emission`} heading="배출량과 목표" status={emission} />
+      )}
+
+      {recent && (
+        <RecentStatus id={`${sector.key}-recent`} heading="최근 추진 현황" status={recent} />
+      )}
 
       <section aria-labelledby={`${sector.key}-direction`}>
         <h3 id={`${sector.key}-direction`} className="mb-3 text-lg font-bold">
@@ -139,7 +158,9 @@ function SectorPanel({ sector }: { sector: SectorTarget }) {
 }
 
 /** 부문별 감축목표 — 기존 8개 페이지를 한 페이지 탭으로 통합 */
-export default function Page() {
+export default async function Page() {
+  // 최근 배출량은 관리자 > 도표 관리 '충청남도 부문별 총배출량'에서 수정한다
+  const total = await getSystemChart(SYSTEM_CHART_SLUGS.chungnamTotal);
   return (
     <div className="space-y-6">
       <p className="rounded-2xl bg-muted px-5 py-4 text-sm leading-relaxed">{SECTOR_INTRO_NOTE}</p>
@@ -149,7 +170,7 @@ export default function Page() {
         tabs={SECTOR_TARGETS.map((sector) => ({
           id: sector.key,
           label: sector.label,
-          content: <SectorPanel sector={sector} />,
+          content: <SectorPanel sector={sector} total={total} />,
         }))}
       />
     </div>
