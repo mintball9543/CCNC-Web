@@ -13,7 +13,7 @@ const round1 = (v: number) => Math.round(v * 10) / 10;
 export interface CarbonPlan {
   /** 기준연도 (예: "2018") */
   baseYear: string;
-  /** 중간 감축 목표 (예: 2030년 43%) */
+  /** 중간 감축 목표 (예: 2030년 40%) */
   targets: { year: string; rate: number }[];
   /** 탄소중립(순배출 0) 연도 */
   netZeroYear: string;
@@ -32,7 +32,7 @@ export function carbonPlan(data: StaticChart): CarbonPlan {
   };
 }
 
-/** "2018년 온실가스 배출량 대비 2030년까지 43% 감축, 2045년 탄소중립 실현" */
+/** "2018년 온실가스 배출량 대비 2030년까지 40% 감축, 2045년 탄소중립 실현" */
 export function carbonPlanGoal(plan: CarbonPlan): string {
   const targets = plan.targets.map((t) => `${t.year}년까지 ${t.rate}% 감축`).join(", ");
   return [
