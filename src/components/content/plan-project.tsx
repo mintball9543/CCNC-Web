@@ -1,9 +1,10 @@
-import { Building2, CalendarRange, ChevronDown } from "lucide-react";
+import { Building2, CalendarRange, ChevronDown, ExternalLink } from "lucide-react";
 import { MenuLink } from "@/components/layout/menu-link";
 import type { ReactNode } from "react";
 import {
   COMMITTEE,
   FIELD_DUTIES,
+  LOCAL_CENTERS,
   PLAN_FIELDS,
   projectHref,
   projectsForField,
@@ -200,6 +201,8 @@ export function CenterWorkAreas({ committee }: { committee: CommitteeMember[] })
         </ul>
       </section>
 
+      <LocalCenters />
+
       <section aria-labelledby="committee-heading">
         <h2 id="committee-heading" className="mb-4 text-xl font-bold">
           운영위원회
@@ -250,5 +253,47 @@ export function CenterWorkAreas({ committee }: { committee: CommitteeMember[] })
         )}
       </section>
     </div>
+  );
+}
+
+/** 충남 시·군 탄소중립지원센터 — src/lib/content/center-plan.ts LOCAL_CENTERS */
+export function LocalCenters() {
+  return (
+    <section aria-labelledby="local-centers-heading">
+      <h2 id="local-centers-heading" className="text-xl font-bold">
+        충남 시·군 탄소중립지원센터
+      </h2>
+      <p className="mt-2 mb-5 leading-relaxed text-muted-foreground">
+        도내에서는 {LOCAL_CENTERS.map((c) => c.city.replace(/시$/, "")).join("·")} 네 곳에 기초지자체
+        탄소중립지원센터가 지정되어 각 시의 계획 수립과 시민·기업 지원을 맡고 있습니다. 충청남도
+        탄소중립지원센터는 광역 센터로서 이들 센터와 협력합니다.
+      </p>
+      <ul className="grid gap-4 md:grid-cols-2">
+        {LOCAL_CENTERS.map((c) => (
+          <li key={c.city} className="flex flex-col rounded-2xl border border-border p-5">
+            <p className="text-lg font-bold">{c.city} 탄소중립지원센터</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {c.operator} · {c.designated} 지정
+            </p>
+            <p className="mt-3 leading-relaxed">{c.summary}</p>
+            <div className="mt-3 border-t border-border pt-3 text-sm">
+              <Bullets items={c.duties} />
+            </div>
+            {c.homepage && (
+              <a
+                href={c.homepage}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-auto inline-flex items-center gap-1 self-start pt-4 text-sm font-medium text-primary hover:underline"
+              >
+                홈페이지
+                <ExternalLink className="size-3.5" aria-hidden />
+                <span className="sr-only">(새 창)</span>
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
