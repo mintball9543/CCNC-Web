@@ -14,6 +14,7 @@ import {
   chungnamTotalTable,
   localOutlookTable,
 } from "@/lib/content/emission-views";
+import { CHUNGNAM_SOURCE_SECTOR_CHART, nationalSectorShare } from "@/lib/content/sector-emissions";
 import { SYSTEM_CHART_SLUGS } from "@/lib/config/charts";
 import { getSystemChart } from "@/lib/queries/site";
 import { navMetadata } from "@/lib/seo";
@@ -25,6 +26,7 @@ const SECTIONS = [
   { id: "profile", title: "충남의 배출 특성" },
   { id: "status", title: "온실가스 배출 현황" },
   { id: "total", title: "총배출량 현황" },
+  { id: "source", title: "배출원별 직접배출량 (발전·산업 포함)" },
   { id: "local", title: "지자체 관리권한 부문별 배출량" },
   { id: "outlook", title: "부문별 배출량 전망" },
 ] as const;
@@ -36,6 +38,8 @@ export default async function Page() {
     getSystemChart(SYSTEM_CHART_SLUGS.chungnamDirectIndirect),
     getSystemChart(SYSTEM_CHART_SLUGS.chungnamLocalOutlook),
   ]);
+  const share = nationalSectorShare();
+  const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
   return (
     <div className="space-y-10">
       <PageToc items={SECTIONS} inlineGridClassName="sm:grid-cols-2 lg:grid-cols-3" />
@@ -105,10 +109,28 @@ export default async function Page() {
         <StaticChartCard chart={chungnamTotalChart(total)} />
       </section>
 
+      <section id="source" aria-labelledby="source-heading" className="scroll-mt-28 space-y-5">
+        <h2 id="source-heading" className="text-xl font-bold">
+          배출원별 직접배출량 (발전·산업 포함)
+        </h2>
+        <p className="leading-relaxed">
+          {share.year}년 충남 직접배출량 {share.total.toFixed(1)}백만 tCO₂eq 가운데 석탄화력 등
+          발전·열 생산(전환)이 {pct(share.transition)}, 철강·석유화학 등 산업이{" "}
+          {pct(share.industry)}로, 두 부문이 {pct(share.both)}를 차지합니다. 두 부문은 국가가
+          관리하는 부문이라 아래 지자체 관리권한 배출량에는 들어가지 않습니다.
+        </p>
+        <StaticChartCard chart={CHUNGNAM_SOURCE_SECTOR_CHART} />
+      </section>
+
       <section id="local" aria-labelledby="local-heading" className="scroll-mt-28 space-y-5">
         <h2 id="local-heading" className="text-xl font-bold">
           지자체 관리권한 부문별 배출량
         </h2>
+        <p className="leading-relaxed">
+          도와 시·군이 직접 관리할 수 있는 건물·수송·농축산·폐기물 부문만 모은 배출량으로, 충남
+          기본계획의 도 관리 부문 감축목표가 이 범위를 기준으로 합니다. 발전·산업을 포함한 전체
+          배출은 위 배출원별 직접배출량을 참고하세요.
+        </p>
         <StaticChartCard chart={chungnamLocalChart(total)} />
       </section>
 
