@@ -15,12 +15,17 @@ const fmt = (v: number) =>
 export function CarbonDataSection({
   data,
   plan,
+  direct,
+  directUnit,
   links,
 }: {
   /** 충청남도 부문별 총배출량 (연도별 행, 마지막 행이 최신) */
   data: StaticChart;
   /** 기준연도·감축 목표·탄소중립 연도 */
   plan: CarbonPlan;
+  /** 최신 연도 충남 직접배출량(발전 포함, 지역 인벤토리) — 없으면 숨김 */
+  direct?: { year: string; value: number } | null;
+  directUnit?: string;
   /** 관리자가 숨기지 않은 충남 탄소중립 메뉴 링크 */
   links: { href: string; label: string }[];
 }) {
@@ -49,8 +54,21 @@ export function CarbonDataSection({
           {plan.netZeroYear}년 탄소중립을 목표로 합니다.
         </p>
 
-        <dl className="mt-8 grid gap-4 sm:grid-cols-3">
-          <KeyFigure label={`${year}년 총배출량`} value={fmt(total)} unit={unit} />
+        <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <KeyFigure
+            label={`${year}년 충남 총배출량`}
+            value={fmt(total)}
+            unit={unit}
+            note="기본계획 산정 기준 · 발전 제외, 전력·열 사용 포함"
+          />
+          {direct && (
+            <KeyFigure
+              label={`${direct.year}년 충남 직접배출량`}
+              value={fmt(direct.value)}
+              unit={directUnit ?? unit}
+              note="지역 인벤토리 · 도내 발전소 배출 포함"
+            />
+          )}
           {firstTarget && (
             <KeyFigure
               label={`${firstTarget.year}년 감축 목표 (${plan.baseYear}년 대비)`}
@@ -61,6 +79,12 @@ export function CarbonDataSection({
           )}
           <KeyFigure label="탄소중립 실현 목표" value={plan.netZeroYear} unit="년" />
         </dl>
+
+        <p className="mt-3 text-xs text-muted-foreground">
+          모두 충청남도 수치입니다. 총배출량은 환경부 기본계획 수립 가이드라인(2023)에 따라
+          직접배출량에서 전력·열 생산(발전) 배출을 빼고 도내 전력·열 사용(간접) 배출을 더한 값으로,
+          2030년 감축 목표의 기준이 됩니다.
+        </p>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-5">
           <PathwayCard pathway={pathway} plan={plan} unit={unit} source={source} />
@@ -100,11 +124,14 @@ function KeyFigure({
   label,
   value,
   unit,
+  note,
   accent = false,
 }: {
   label: string;
   value: string;
   unit: string;
+  /** 산정 기준 등 짧은 설명 */
+  note?: string;
   accent?: boolean;
 }) {
   return (
@@ -121,6 +148,7 @@ function KeyFigure({
         </span>
         <span className="ml-1 text-sm font-semibold">{unit}</span>
       </dd>
+      {note && <dd className="mt-1 text-xs text-muted-foreground">{note}</dd>}
     </div>
   );
 }

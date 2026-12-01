@@ -120,3 +120,15 @@ export function chungnamSectorShares(data: StaticChart): {
     }),
   };
 }
+
+/**
+ * 최신 연도 직접배출량(발전 포함) — 관리자 '충청남도 직접·간접 배출량'의 마지막 행 첫 열.
+ * 메인의 '총배출량'은 기본계획 산정 기준(발전 제외·전력 사용 포함)이라 지역 인벤토리의
+ * 직접배출량보다 작다. 둘을 나란히 보여 주어 국가 값으로 오해하지 않게 한다.
+ */
+export function chungnamDirectLatest(data: StaticChart): { year: string; value: number } | null {
+  const latest = data.rows[data.rows.length - 1];
+  const value = latest?.values[0];
+  if (!latest || value === null || value === undefined || !Number.isFinite(value)) return null;
+  return { year: latest.label, value };
+}
