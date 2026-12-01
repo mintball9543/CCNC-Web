@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { CHUNGNAM_TARGETS_DATA, CHUNGNAM_TOTAL_DATA as DATA } from "./carbon-info";
+import {
+  CHUNGNAM_DIRECT_INDIRECT_CHART,
+  CHUNGNAM_TARGETS_DATA,
+  CHUNGNAM_TOTAL_DATA as DATA,
+} from "./carbon-info";
 import {
   carbonPlan,
   carbonPlanGoal,
   carbonPlanMilestones,
+  chungnamDirectLatest,
   chungnamPathway,
   chungnamSectorShares,
   chungnamTotals,
@@ -15,15 +20,15 @@ describe("메인 충남 탄소중립 데이터", () => {
   it("목표 자료에서 기본계획 목표 문구·이정표를 만든다 (기존 문구와 같음)", () => {
     expect(PLAN).toMatchObject({
       baseYear: "2018",
-      targets: [{ year: "2030", rate: 43 }],
+      targets: [{ year: "2030", rate: 40 }],
       netZeroYear: "2045",
     });
     expect(carbonPlanGoal(PLAN)).toBe(
-      "2018년 온실가스 배출량 대비 2030년까지 43% 감축, 2045년 탄소중립 실현",
+      "2018년 온실가스 배출량 대비 2030년까지 40% 감축, 2045년 탄소중립 실현",
     );
     expect(carbonPlanMilestones(PLAN)).toEqual([
       { year: "2018", label: "기준연도 배출량" },
-      { year: "2030", label: "43% 감축" },
+      { year: "2030", label: "40% 감축" },
       { year: "2045", label: "탄소중립 실현" },
     ]);
   });
@@ -61,9 +66,9 @@ describe("메인 충남 탄소중립 데이터", () => {
     ]);
     expect(path.find((p) => p.kind === "target")).toEqual({
       year: "2030",
-      value: 47.1,
+      value: 49.6,
       kind: "target",
-      rate: 43,
+      rate: 40,
     });
     expect(path[path.length - 1]).toEqual({ year: "2045", value: 0, kind: "netZero" });
   });
@@ -89,6 +94,17 @@ describe("메인 충남 탄소중립 데이터", () => {
       value: 70.2,
       kind: "actual",
     });
-    expect(path.find((p) => p.kind === "target")?.value).toBe(47.1);
+    expect(path.find((p) => p.kind === "target")?.value).toBe(49.6);
+  });
+
+  it("메인 직접배출량은 충남 직접·간접 자료의 최신 연도 직접배출량(발전 포함)이다", () => {
+    expect(chungnamDirectLatest(CHUNGNAM_DIRECT_INDIRECT_CHART)).toEqual({
+      year: "2023",
+      value: 137.91,
+    });
+    // 기본계획 기준 총배출량(발전 제외)보다 크다
+    const latestTotal = chungnamTotals(DATA).at(-1)?.total ?? 0;
+    expect(137.91).toBeGreaterThan(latestTotal);
+    expect(chungnamDirectLatest({ ...CHUNGNAM_DIRECT_INDIRECT_CHART, rows: [] })).toBeNull();
   });
 });

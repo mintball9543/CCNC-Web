@@ -581,6 +581,8 @@ export const CHUNGNAM_2045 = {
 
 /**
  * 충남 탄소중립 목표 — 관리자 > 도표 관리 '충청남도 탄소중립 목표'의 처음 값.
+ * 2030년 40%는 도가 확정·발표한 최종안 기준(충남도 보도자료 2024-01-16 「2045 탄소중립기본계획 최종안 나왔다」).
+ * 이전 홈페이지의 43%는 최종안과 달라 바로잡았다(2026-12-01).
  * 기준연도는 0, 탄소중립 연도는 100(%)이다. 목표 문구·이정표·메인 감축 경로를 여기서 만든다(home-carbon.ts).
  */
 export const CHUNGNAM_TARGETS_DATA: StaticChart = {
@@ -591,7 +593,7 @@ export const CHUNGNAM_TARGETS_DATA: StaticChart = {
   series: ["기준연도 대비 감축률(%)"],
   rows: [
     { label: "2018", values: [0] },
-    { label: "2030", values: [43] },
+    { label: "2030", values: [40] },
     { label: "2045", values: [100] },
   ],
   source: CHUNGNAM_2045.source,
