@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import {
   COMMITTEE,
   FIELD_DUTIES,
+  LEGAL_DUTIES,
   LOCAL_CENTERS,
   PLAN_FIELDS,
   projectHref,
@@ -158,6 +159,28 @@ export function BusinessPlanPage({ field }: { field: PlanFieldKey }) {
   return (
     <div className="space-y-8">
       <p className="border-l-4 border-primary pl-4 text-lg leading-relaxed">{strategy.summary}</p>
+      {field === "policy" && (
+        <section
+          aria-labelledby="legal-duties-heading"
+          className="rounded-2xl bg-muted/60 p-5 sm:p-7"
+        >
+          <h2 id="legal-duties-heading" className="text-lg font-bold">
+            법에 정한 센터 업무
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">{LEGAL_DUTIES.basis}</p>
+          <ol className="mt-4 space-y-1.5">
+            {LEGAL_DUTIES.items.map((item, i) => (
+              <li key={item} className="flex gap-2 leading-relaxed">
+                <span className="w-5 shrink-0 font-mono font-semibold text-primary">{i + 1}.</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-4 border-t border-border pt-4 leading-relaxed">
+            {LEGAL_DUTIES.policyNote}
+          </p>
+        </section>
+      )}
       <section aria-labelledby="plan-2026-heading" className="space-y-5">
         <h2 id="plan-2026-heading" className="text-xl font-bold">
           2026년 사업
