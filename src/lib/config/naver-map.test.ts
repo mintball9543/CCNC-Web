@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { naverMapScriptSrc, naverMapSearchUrl, resolveNaverMapConfig } from "./naver-map";
+import {
+  naverMapAuthFailureHint,
+  naverMapScriptSrc,
+  naverMapSearchUrl,
+  naverMapServiceUrls,
+  resolveNaverMapConfig,
+} from "./naver-map";
 
 describe("resolveNaverMapConfig", () => {
   it("Client ID 가 없으면 null", () => {
@@ -40,4 +46,24 @@ describe("naverMapScriptSrc", () => {
 
 it("naverMapSearchUrl 은 주소를 인코딩한다", () => {
   expect(naverMapSearchUrl("가 1-2")).toBe("https://map.naver.com/p/search/%EA%B0%80%201-2");
+});
+
+describe("naverMapServiceUrls", () => {
+  it("사이트 주소의 origin 과 localhost 를 돌려준다", () => {
+    expect(naverMapServiceUrls("https://ccnc.or.kr/about")).toEqual([
+      "https://ccnc.or.kr",
+      "http://localhost:3000",
+    ]);
+  });
+  it("localhost 이거나 비어 있거나 잘못된 주소면 localhost 만", () => {
+    expect(naverMapServiceUrls("http://localhost:3000")).toEqual(["http://localhost:3000"]);
+    expect(naverMapServiceUrls(undefined)).toEqual(["http://localhost:3000"]);
+    expect(naverMapServiceUrls("ccnc.or.kr")).toEqual(["http://localhost:3000"]);
+  });
+});
+
+it("naverMapAuthFailureHint 는 접속 주소를 담는다", () => {
+  expect(naverMapAuthFailureHint("https://abc.trycloudflare.com")).toContain(
+    "https://abc.trycloudflare.com",
+  );
 });

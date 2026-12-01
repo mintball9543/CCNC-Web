@@ -13,7 +13,7 @@ import { existsSync, readFileSync } from "node:fs";
 import nodemailer from "nodemailer";
 import { verifyPassword } from "../src/lib/auth/password";
 import { createDatabase } from "../src/lib/db/factory";
-import { resolveNaverMapConfig } from "../src/lib/config/naver-map";
+import { naverMapServiceUrls, resolveNaverMapConfig } from "../src/lib/config/naver-map";
 import { resolveMailMode, senderDomainMismatch, senderIsRewritten } from "../src/lib/mail/config";
 
 const EXAMPLE_SECRET = "change-me-to-a-long-random-string-at-least-32-chars";
@@ -150,6 +150,13 @@ async function main() {
       "    (네이버 클라우드 콘솔의 Maps Application 에 'Dynamic Map' 선택과 Web 서비스 URL(사이트 주소) 등록이 필요합니다.\n" +
         "     좌표를 지정하지 않으면 주소 검색용 'Geocoding' 도 선택해야 하며, 선택하지 않으면 주소 검색이 403 으로 거부됩니다.\n" +
         "     지도 표시는 Client ID 만 씁니다 — Client Secret 은 서버 전용 API 용이라 설정하지 않습니다)",
+    );
+    console.log("    Web 서비스 URL 에 등록할 주소:");
+    for (const url of naverMapServiceUrls(process.env.NEXT_PUBLIC_SITE_URL))
+      console.log(`      - ${url}`);
+    console.log(
+      "    임시주소(Cloudflare 터널 등)로 공개할 때는 그 주소(예: https://xxxx.trycloudflare.com)도 등록해야 하며,\n" +
+        "     빠른 터널은 실행할 때마다 주소가 바뀌므로 고정 주소(이름 있는 터널 + ccnc.or.kr 하위 도메인)를 권장합니다.",
     );
   }
 

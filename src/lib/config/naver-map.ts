@@ -31,6 +31,32 @@ export function naverMapScriptSrc(config: NaverMapConfig): string {
   return `${NAVER_MAP_SCRIPT_URL}?${params}`;
 }
 
+/**
+ * NAVER Cloud 콘솔 > Maps Application 의 'Web 서비스 URL' 에 등록해야 하는 주소.
+ * 네이버 지도는 접속한 페이지의 주소(프로토콜·호스트·포트)를 등록 목록과 비교해,
+ * 없으면 "인증 실패"를 낸다. 그래서 localhost 에서는 뜨던 지도가 임시주소(터널)에서는 실패한다.
+ * 사이트 주소(NEXT_PUBLIC_SITE_URL)의 origin 과 개발용 localhost 를 돌려준다.
+ */
+export function naverMapServiceUrls(siteUrl: string | undefined): string[] {
+  const urls = new Set<string>();
+  try {
+    if (siteUrl?.trim()) urls.add(new URL(siteUrl.trim()).origin);
+  } catch {
+    // 잘못된 주소는 무시
+  }
+  urls.add("http://localhost:3000");
+  return [...urls];
+}
+
+/** 인증 실패 시 브라우저 콘솔에 남길 안내 — 지금 접속한 주소를 등록하라고 알려 준다 */
+export function naverMapAuthFailureHint(origin: string): string {
+  return (
+    `[네이버 지도] 인증 실패: 이 주소(${origin})가 NAVER Cloud 콘솔 > Maps > Application 의 ` +
+    "'Web 서비스 URL' 에 등록되어 있지 않거나 Client ID 가 맞지 않습니다. " +
+    "임시주소(터널)는 실행할 때마다 바뀌면 다시 등록해야 합니다."
+  );
+}
+
 /** 네이버 지도 웹에서 주소 검색 결과로 여는 링크 (API 키 없이도 동작) */
 export function naverMapSearchUrl(query: string): string {
   return `https://map.naver.com/p/search/${encodeURIComponent(query)}`;
