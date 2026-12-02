@@ -1,4 +1,5 @@
-import { Building2, CalendarRange, ChevronDown, ExternalLink } from "lucide-react";
+import { Building2, CalendarRange, ExternalLink } from "lucide-react";
+// import { ChevronDown } from "lucide-react"; // '자세히 보기' 되살릴 때 함께 복구
 import { MenuLink } from "@/components/layout/menu-link";
 import type { ReactNode } from "react";
 import {
@@ -39,6 +40,7 @@ function Bullets({ items }: { items: string[] }) {
   );
 }
 
+/* '자세히 보기'를 되살릴 때 주석을 풀어 사용 (2026-12-02 숨김)
 function ScheduleTable({ project }: { project: PlanProject }) {
   return (
     <table className="w-full text-left text-sm">
@@ -74,10 +76,12 @@ function ScheduleTable({ project }: { project: PlanProject }) {
     </table>
   );
 }
+*/
 
 /**
- * 사업 1건 — 목적·사업 내용은 바로 보이고,
- * 추진 배경·사업 대상·기대효과·추진 일정은 '자세히 보기'를 펼쳐서 본다.
+ * 사업 1건 — 한 줄 소개와 주요 활동만 보여 준다.
+ * 추진 배경·사업 대상·기대효과·추진 일정('자세히 보기')은 사업계획서 느낌이 난다는 의견으로
+ * 2026-12-02 주석 처리했다. 데이터는 center-plan.ts 에 그대로 있으니 주석을 풀면 되살아난다.
  */
 export function PlanProjectArticle({ project }: { project: PlanProject }) {
   const headingId = `project-${project.code}-heading`;
@@ -111,15 +115,18 @@ export function PlanProjectArticle({ project }: { project: PlanProject }) {
         )}
       </p>
 
+      {project.purpose.map((line) => (
+        <p key={line} className="mt-4 text-lg leading-relaxed">
+          {line}
+        </p>
+      ))}
       <dl className="mt-4">
-        <Row label="목적">
-          <Bullets items={project.purpose} />
-        </Row>
-        <Row label="사업 내용">
+        <Row label="주요 활동">
           <Bullets items={project.activities} />
         </Row>
       </dl>
 
+      {/* '자세히 보기' 숨김 (2026-12-02) — 되살릴 때 아래 주석을 풀고 ChevronDown·ScheduleTable 도 복구
       <details className="group border-t border-border">
         <summary className="flex cursor-pointer list-none items-center justify-center gap-1 pt-4 text-sm font-semibold text-primary [&::-webkit-details-marker]:hidden">
           <span className="group-open:hidden">추진 배경·기대효과·일정 자세히 보기</span>
@@ -148,6 +155,7 @@ export function PlanProjectArticle({ project }: { project: PlanProject }) {
           </Row>
         </dl>
       </details>
+      */}
     </article>
   );
 }
@@ -287,9 +295,9 @@ export function LocalCenters() {
         충남 시·군 탄소중립지원센터
       </h2>
       <p className="mt-2 mb-5 leading-relaxed text-muted-foreground">
-        도내에서는 {LOCAL_CENTERS.map((c) => c.city.replace(/시$/, "")).join("·")} 네 곳에 기초지자체
-        탄소중립지원센터가 지정되어 각 시의 계획 수립과 시민·기업 지원을 맡고 있습니다. 충청남도
-        탄소중립지원센터는 광역 센터로서 이들 센터와 협력합니다.
+        도내에서는 {LOCAL_CENTERS.map((c) => c.city.replace(/시$/, "")).join("·")} 네 곳에
+        기초지자체 탄소중립지원센터가 지정되어 각 시의 계획 수립과 시민·기업 지원을 맡고 있습니다.
+        충청남도 탄소중립지원센터는 광역 센터로서 이들 센터와 협력합니다.
       </p>
       <ul className="grid gap-4 md:grid-cols-2">
         {LOCAL_CENTERS.map((c) => (
