@@ -6,6 +6,7 @@ import { normalizeHomeSectionOrder } from "@/lib/config/home-sections";
 import { applyMenuVisibility } from "@/lib/config/menu-visibility";
 import { mainNavigation } from "@/lib/config/navigation";
 import { siteConfig } from "@/lib/config/site";
+import { normalizeHomeKeyFigures } from "@/lib/content/home-key-figures";
 import { contentTableDefault } from "@/lib/content/content-tables";
 import { systemChartDefault } from "@/lib/content/system-charts";
 import * as settingsRepository from "@/lib/repositories/settings.repository";
@@ -39,6 +40,14 @@ export async function getHomeSectionOrder() {
   cacheLife("days");
   cacheTag(cacheTags.homeSections);
   return normalizeHomeSectionOrder(await settingsRepository.findHomeSectionOrder());
+}
+
+/** 메인 핵심 수치 상자 설정 (관리자 > 메인 핵심 수치). 저장한 적이 없으면 처음 값 */
+export async function getHomeKeyFigures() {
+  "use cache";
+  cacheLife("days");
+  cacheTag(cacheTags.homeKeyFigures);
+  return normalizeHomeKeyFigures(await settingsRepository.findHomeKeyFigures());
 }
 
 export async function getOrgMembers() {
