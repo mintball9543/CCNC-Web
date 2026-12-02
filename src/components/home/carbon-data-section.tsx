@@ -2,7 +2,12 @@ import Link from "next/link";
 import { ArrowRight, Leaf } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import type { StaticChart } from "@/lib/content/carbon-info";
-import { type CarbonPlan, chungnamPathway, chungnamSectorShares } from "@/lib/content/home-carbon";
+import {
+  type CarbonPlan,
+  chungnamLocalTotals,
+  chungnamPathway,
+  chungnamSectorShares,
+} from "@/lib/content/home-carbon";
 import { cn } from "@/lib/utils/cn";
 
 const fmt = (v: number) =>
@@ -33,6 +38,7 @@ export function CarbonDataSection({
   const unit = data.unit;
   const source = data.source ?? "";
   const pathway = chungnamPathway(data, plan);
+  const latestLocal = chungnamLocalTotals(data).at(-1);
   const firstTarget = plan.targets[0];
   const { year, total, sectors } = chungnamSectorShares(data);
   const localShare =
@@ -54,19 +60,27 @@ export function CarbonDataSection({
           {plan.netZeroYear}년 탄소중립을 목표로 합니다.
         </p>
 
-        <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <KeyFigure
-            label={`${year}년 충남 총배출량`}
-            value={fmt(total)}
-            unit={unit}
-            note="기본계획 산정 기준 · 발전 제외, 전력·열 사용 포함"
-          />
+        <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {direct && (
             <KeyFigure
               label={`${direct.year}년 충남 직접배출량`}
               value={fmt(direct.value)}
               unit={directUnit ?? unit}
-              note="지역 인벤토리 · 도내 발전소 배출 포함"
+              note="도내에서 실제 배출된 양 · 발전소 포함"
+            />
+          )}
+          <KeyFigure
+            label={`${year}년 충남 총배출량`}
+            value={fmt(total)}
+            unit={unit}
+            note="가이드라인 기준 · 발전 제외, 전력·열 사용 포함"
+          />
+          {latestLocal && (
+            <KeyFigure
+              label={`${latestLocal.year}년 도 관리 부문 배출량`}
+              value={fmt(latestLocal.total)}
+              unit={unit}
+              note="건물·수송·농축산·폐기물 · 감축 목표의 기준"
             />
           )}
           {firstTarget && (
@@ -85,7 +99,7 @@ export function CarbonDataSection({
           모두 충청남도 수치입니다. 총배출량은 환경부 기본계획 수립 가이드라인(2023)에 따라
           직접배출량에서 전력·열 생산(발전) 배출을 빼고 도내 전력·열 사용(간접) 배출을 더한
           값입니다. 이 중 전환·산업은 국가가 관리하고, 도의 감축 목표는 도가 관리하는 건물·수송·
-          농축수산·폐기물 부문 배출량을 기준으로 합니다.
+          농축산·폐기물 부문(도 관리 부문) 배출량을 기준으로 합니다.
         </p>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-5">
