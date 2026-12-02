@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import type { ChartRow, ContactSettings, ContentTable } from "@/types";
+import type { HomeKeyFigures } from "@/lib/content/home-key-figures";
 
 /**
  * 데이터베이스 스키마 (SQLite / libSQL).
@@ -140,7 +141,7 @@ export const menuSettings = sqliteTable("menu_settings", {
 export const siteSettings = sqliteTable("site_settings", {
   key: text("key").primaryKey(),
   value: text("value", { mode: "json" })
-    .$type<ContactSettings | string[] | ContentTable>()
+    .$type<ContactSettings | string[] | ContentTable | HomeKeyFigures>()
     .notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" })
     .notNull()

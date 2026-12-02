@@ -2,12 +2,8 @@ import Link from "next/link";
 import { ArrowRight, Leaf } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import type { StaticChart } from "@/lib/content/carbon-info";
-import {
-  type CarbonPlan,
-  chungnamLocalTotals,
-  chungnamPathway,
-  chungnamSectorShares,
-} from "@/lib/content/home-carbon";
+import { type CarbonPlan, chungnamPathway, chungnamSectorShares } from "@/lib/content/home-carbon";
+import type { ResolvedKeyFigure } from "@/lib/content/home-key-figures";
 import { cn } from "@/lib/utils/cn";
 
 /** 증감률: +1.2% / −6.4% */
@@ -16,24 +12,35 @@ const fmtChange = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.
 const fmt = (v: number) =>
   v.toLocaleString("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
+/** 상자 개수에 맞춘 큰 화면 열 수 */
+const FIGURE_COLS: Record<number, string> = {
+  1: "lg:grid-cols-1",
+  2: "lg:grid-cols-2",
+  3: "lg:grid-cols-3",
+  4: "lg:grid-cols-4",
+  5: "lg:grid-cols-5",
+};
+
 /**
  * 메인 '데이터로 보는 충남 탄소중립' — 배출 실적·감축 목표·부문별 비중.
- * 수치는 관리자 > 도표 관리 '충청남도 부문별 총배출량'·'충청남도 탄소중립 목표'에서 계산한다.
+ * 수치는 관리자 > 도표 관리 '충청남도 부문별 총배출량'·'충청남도 탄소중립 목표'에서 계산하고,
+ * 도표 위 핵심 수치 상자의 문구·값은 관리자 > 메인 핵심 수치에서 고친다.
  */
 export function CarbonDataSection({
   data,
   plan,
-  direct,
-  directUnit,
+  figures,
+  footnote,
   links,
 }: {
   /** 충청남도 부문별 총배출량 (연도별 행, 마지막 행이 최신) */
   data: StaticChart;
   /** 기준연도·감축 목표·탄소중립 연도 */
   plan: CarbonPlan;
-  /** 최신 연도 충남 직접배출량(발전 포함, 지역 인벤토리) — 없으면 숨김 */
-  direct?: { year: string; value: number } | null;
-  directUnit?: string;
+  /** 도표 위 핵심 수치 상자 (관리자 > 메인 핵심 수치) */
+  figures: ResolvedKeyFigure[];
+  /** 상자 아래 설명 문장 (비우면 숨김) */
+  footnote: string;
   /** 관리자가 숨기지 않은 충남 탄소중립 메뉴 링크 */
   links: { href: string; label: string }[];
 }) {
@@ -41,9 +48,7 @@ export function CarbonDataSection({
   const unit = data.unit;
   const source = data.source ?? "";
   const pathway = chungnamPathway(data, plan);
-  const latestLocal = chungnamLocalTotals(data).at(-1);
-  const firstTarget = plan.targets[0];
-  const { year, total, sectors } = chungnamSectorShares(data);
+  const { year, sectors } = chungnamSectorShares(data);
   const localShare =
     Math.round(sectors.filter((s) => s.local).reduce((a, s) => a + s.share, 0) * 10) / 10;
 
@@ -63,47 +68,24 @@ export function CarbonDataSection({
           {plan.netZeroYear}년 탄소중립을 목표로 합니다.
         </p>
 
-        <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {direct && (
-            <KeyFigure
-              label={`${direct.year}년 충남 직접배출량`}
-              value={fmt(direct.value)}
-              unit={directUnit ?? unit}
-              note="도내에서 실제 배출된 양 · 발전소 포함"
-            />
-          )}
-          <KeyFigure
-            label={`${year}년 충남 총배출량`}
-            value={fmt(total)}
-            unit={unit}
-            note="가이드라인 기준 · 발전 제외, 전력·열 사용 포함"
-          />
-          {latestLocal && (
-            <KeyFigure
-              label={`${latestLocal.year}년 도 관리 부문 배출량`}
-              value={fmt(latestLocal.total)}
-              unit={unit}
-              note="건물·수송·농축산·폐기물 · 감축 목표의 기준"
-            />
-          )}
-          {firstTarget && (
-            <KeyFigure
-              label={`${firstTarget.year}년 감축 목표 (${plan.baseYear}년 대비)`}
-              value={`${firstTarget.rate}`}
-              unit="%"
-              note="도 관리 부문 배출량 기준"
-              accent
-            />
-          )}
-          <KeyFigure label="탄소중립 실현 목표" value={plan.netZeroYear} unit="년" />
-        </dl>
+        {figures.length > 0 && (
+          <dl className={cn("mt-8 grid gap-4 sm:grid-cols-2", FIGURE_COLS[figures.length])}>
+            {figures.map((f) => (
+              <KeyFigure
+                key={f.key}
+                label={f.label}
+                value={f.value}
+                unit={f.unit}
+                note={f.note || undefined}
+                accent={f.accent}
+              />
+            ))}
+          </dl>
+        )}
 
-        <p className="mt-3 text-xs text-muted-foreground">
-          모두 충청남도 수치입니다. 총배출량은 환경부 기본계획 수립 가이드라인(2023)에 따라
-          직접배출량에서 전력·열 생산(발전) 배출을 빼고 도내 전력·열 사용(간접) 배출을 더한
-          값입니다. 이 중 전환·산업은 국가가 관리하고, 도의 감축 목표는 도가 관리하는 건물·수송·
-          농축산·폐기물 부문(도 관리 부문) 배출량을 기준으로 합니다.
-        </p>
+        {footnote && (
+          <p className="mt-3 text-xs whitespace-pre-line text-muted-foreground">{footnote}</p>
+        )}
 
         <div className="mt-6 grid gap-6 lg:grid-cols-5">
           <PathwayCard pathway={pathway} plan={plan} unit={unit} source={source} />

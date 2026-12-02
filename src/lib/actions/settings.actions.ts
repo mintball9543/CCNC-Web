@@ -16,7 +16,12 @@ import { mainNavigation } from "@/lib/config/navigation";
 import { findAdminById, updateAdminPassword } from "@/lib/repositories/admin-user.repository";
 import * as settingsRepository from "@/lib/repositories/settings.repository";
 import { formDataToObject, validationError } from "@/lib/validation/common";
-import { contactSchema, passwordChangeSchema } from "@/lib/validation/settings.schema";
+import {
+  contactSchema,
+  homeKeyFiguresSchema,
+  passwordChangeSchema,
+} from "@/lib/validation/settings.schema";
+import { KEY_FIGURE_KEYS, KEY_FIGURE_META } from "@/lib/content/home-key-figures";
 import type { ActionState } from "@/types";
 
 /** 메뉴 노출 설정 저장 — 체크된 항목(visible) 만 표시 */
@@ -68,6 +73,57 @@ export async function saveHomeSectionOrderAction(
   });
   updateTag(cacheTags.homeSections);
   return { ok: true, message: "메인 화면 영역 순서를 저장했습니다." };
+}
+
+/**
+ * 메인 핵심 수치 상자 저장 — 정해진 5개 상자의 문구·값만 고친다 (새 상자 없음).
+ * 'reset' 버튼으로 제출하면 저장 값을 지워 처음 값(기본 문구·자동 계산)으로 되돌린다.
+ */
+export async function saveHomeKeyFiguresAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await requireAdmin();
+  if (formData.get("intent") === "reset") {
+    await settingsRepository.deleteHomeKeyFigures();
+    await recordAudit({
+      action: "home-key-figures.reset",
+      target: "site_settings:homeKeyFigures",
+      summary: "메인 핵심 수치 상자를 처음 값으로 되돌림",
+    });
+    updateTag(cacheTags.homeKeyFigures);
+    return { ok: true, message: "처음 값으로 되돌렸습니다." };
+  }
+  const str = (name: string) => String(formData.get(name) ?? "");
+  const parsed = homeKeyFiguresSchema.safeParse({
+    items: Object.fromEntries(
+      KEY_FIGURE_KEYS.map((key) => [
+        key,
+        {
+          visible: formData.get(`${key}.visible`) === "on",
+          label: str(`${key}.label`),
+          value: str(`${key}.value`),
+          unit: str(`${key}.unit`),
+          note: str(`${key}.note`),
+        },
+      ]),
+    ),
+    footnote: str("footnote"),
+  });
+  if (!parsed.success) {
+    return { ok: false, message: "글자 수가 너무 깁니다. 입력값을 확인해 주세요." };
+  }
+  await settingsRepository.saveHomeKeyFigures(parsed.data);
+  const hidden = KEY_FIGURE_KEYS.filter((key) => !parsed.data.items[key].visible).map(
+    (key) => KEY_FIGURE_META[key].name,
+  );
+  await recordAudit({
+    action: "home-key-figures.update",
+    target: "site_settings:homeKeyFigures",
+    summary: `메인 핵심 수치 상자 수정 — 숨김: ${hidden.length ? hidden.join(", ") : "없음"}`,
+  });
+  updateTag(cacheTags.homeKeyFigures);
+  return { ok: true, message: "메인 핵심 수치를 저장했습니다." };
 }
 
 /** 기관 연락처 저장 (푸터·오시는 길) */
