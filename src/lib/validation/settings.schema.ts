@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  KEY_FIGURE_KEYS,
+  KEY_FIGURE_LIMITS as KF,
+  type KeyFigureKey,
+} from "@/lib/content/home-key-figures";
 import { checkbox, optionalLink, optionalText } from "./common";
 
 const text = (max: number) => z.string().trim().max(max, `${max}자 이내로 입력하세요.`).default("");
@@ -209,3 +214,23 @@ export const passwordChangeSchema = z
     message: "새 비밀번호가 일치하지 않습니다.",
     path: ["confirmPassword"],
   });
+
+/** 메인 핵심 수치 상자 1개 */
+const keyFigureSchema = z.object({
+  visible: z.boolean(),
+  label: text(KF.label),
+  value: text(KF.value),
+  unit: text(KF.unit),
+  note: text(KF.note),
+});
+
+/** 메인 핵심 수치 상자 — 정해진 5개 상자의 문구·값과 상자 아래 설명 */
+export const homeKeyFiguresSchema = z.object({
+  items: z.object(
+    Object.fromEntries(KEY_FIGURE_KEYS.map((key) => [key, keyFigureSchema])) as Record<
+      KeyFigureKey,
+      typeof keyFigureSchema
+    >,
+  ),
+  footnote: text(KF.footnote),
+});

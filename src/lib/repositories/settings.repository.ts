@@ -11,6 +11,7 @@ import {
   siteSettings,
   statHighlights,
 } from "@/lib/db/schema";
+import type { HomeKeyFigures } from "@/lib/content/home-key-figures";
 import type {
   ChartDataset,
   CommitteeMember,
@@ -70,6 +71,26 @@ export async function saveHomeSectionOrder(value: string[]): Promise<void> {
     .insert(siteSettings)
     .values({ key: "homeSections", value })
     .onConflictDoUpdate({ target: siteSettings.key, set: { value, updatedAt: new Date() } });
+}
+
+// ── 메인 핵심 수치 상자 (site_settings: homeKeyFigures) ──
+export async function findHomeKeyFigures(): Promise<unknown> {
+  const row = await db.query.siteSettings.findFirst({
+    where: eq(siteSettings.key, "homeKeyFigures"),
+  });
+  return row?.value ?? null;
+}
+
+export async function saveHomeKeyFigures(value: HomeKeyFigures): Promise<void> {
+  await db
+    .insert(siteSettings)
+    .values({ key: "homeKeyFigures", value })
+    .onConflictDoUpdate({ target: siteSettings.key, set: { value, updatedAt: new Date() } });
+}
+
+/** 저장 값을 지워 처음 값(코드의 기본 문구·자동 계산 값)으로 되돌린다 */
+export async function deleteHomeKeyFigures(): Promise<void> {
+  await db.delete(siteSettings).where(eq(siteSettings.key, "homeKeyFigures"));
 }
 
 // ── 홈페이지 글자 표 (site_settings: table:<slug>) ──────
