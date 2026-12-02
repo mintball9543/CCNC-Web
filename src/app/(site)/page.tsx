@@ -99,9 +99,16 @@ export default async function HomePage() {
   return (
     <>
       <HeroSection navigation={navigation} />
-      {order.map((key) => (
-        <Fragment key={key}>{sections[key]}</Fragment>
-      ))}
+      {/* 각 영역은 스크롤해 화면에 들어올 때 살짝 떠오르며 나타난다 (components/motion/scroll-reveal) */}
+      {order.map((key) =>
+        sections[key] ? (
+          <div key={key} data-reveal>
+            {sections[key]}
+          </div>
+        ) : (
+          <Fragment key={key} />
+        ),
+      )}
 
       <Suspense>
         <HomePopups />

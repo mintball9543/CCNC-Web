@@ -16,7 +16,7 @@ export async function LatestPosts({ boardKey, limit = 4 }: { boardKey: BoardKey;
   return (
     <section
       aria-labelledby={`latest-${boardKey}`}
-      className="rounded-2xl border border-border bg-card p-6 lg:p-7"
+      className="rounded-2xl border border-border bg-card p-6 transition duration-300 hover:shadow-lg lg:p-7"
     >
       <div className="flex items-center justify-between border-b border-border pb-4">
         <h2 id={`latest-${boardKey}`} className="text-xl font-bold lg:text-2xl">
@@ -40,13 +40,15 @@ export async function LatestPosts({ boardKey, limit = 4 }: { boardKey: BoardKey;
               <li key={post.id}>
                 <Link
                   href={`/news/${boardKey}/${post.id}`}
-                  className="group flex items-start gap-5 py-5"
+                  className="group flex items-start gap-5 py-5 transition duration-300 motion-safe:hover:translate-x-1"
                 >
                   <time
                     dateTime={new Date(post.publishedAt).toISOString()}
                     className="flex w-16 shrink-0 flex-col items-center leading-none"
                   >
-                    <span className="text-3xl font-bold text-primary tabular-nums">{day}</span>
+                    <span className="text-3xl font-bold text-primary tabular-nums transition duration-300 motion-safe:group-hover:-translate-y-0.5">
+                      {day}
+                    </span>
                     <span className="mt-2 text-xs text-muted-foreground tabular-nums">
                       {year}.{month}
                     </span>

@@ -4,6 +4,7 @@ import { InquiryFab } from "@/components/layout/inquiry-fab";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SkipLink } from "@/components/layout/skip-link";
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { VisitTracker } from "@/components/layout/visit-tracker";
 import { getVisibleNavigation } from "@/lib/queries/site";
 
@@ -20,6 +21,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       <SiteFooter />
       {showInquiry && <InquiryFab />}
       <BackToTop aboveFab={showInquiry} />
+      <ScrollReveal />
       <Suspense>
         <VisitTracker />
       </Suspense>
