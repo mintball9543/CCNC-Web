@@ -46,8 +46,8 @@ export const GREETING = {
   /** 서명 직함 */
   signatureTitle: "충청남도 탄소중립지원센터장",
 
-  /** 센터장 성명 — 미정 */
-  directorName: null as string | null,
+  /** 센터장 성명 */
+  directorName: "여 형 범",
 
   /** 센터장 사진 (public/ 기준 경로, 예: "/images/about/director.jpg") — 없으면 표시하지 않는다 */
   photo: null as string | null,
