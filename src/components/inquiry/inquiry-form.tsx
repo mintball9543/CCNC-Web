@@ -102,7 +102,10 @@ function InquiryFormInner() {
         <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
           <li>수집 항목: {inquiryConsent.items}</li>
           <li>수집 목적: {inquiryConsent.purpose}</li>
-          <li>보유 기간: {inquiryConsent.retention ?? "개인정보처리방침에 따름 (확정 후 게시)"}</li>
+          <li>
+            보유 기간: {inquiryConsent.retention ?? "개인정보처리방침에 따름 (확정 후 게시)"}{" "}
+            (기간이 지나면 작성자 정보만 파기하고 문의 내용은 기록으로 보존)
+          </li>
           <li>
             동의를 거부할 수 있으며, 거부하면 문의를 등록할 수 없습니다. 전화·전자우편으로도 문의할
             수 있습니다.

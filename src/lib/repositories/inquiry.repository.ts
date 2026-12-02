@@ -1,9 +1,10 @@
 import "server-only";
-import { and, count, desc, eq, inArray, isNotNull, isNull, lt, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNotNull, isNull, lt, ne, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { inquiries, type InquiryRow, type NewInquiryRow } from "@/lib/db/schema";
 import { maskName } from "@/lib/utils/format";
 import type { Inquiry, InquirySummary, Paginated, PublicInquiryDetail } from "@/types";
+import { ANONYMIZED_AUTHOR } from "@/lib/inquiry/anonymized";
 
 /** 문의 데이터 접근 계층 */
 
@@ -13,7 +14,8 @@ function toSummary(
   return {
     id: row.id,
     title: row.title,
-    maskedAuthor: maskName(row.authorName),
+    maskedAuthor:
+      row.authorName === ANONYMIZED_AUTHOR ? ANONYMIZED_AUTHOR : maskName(row.authorName),
     isPrivate: row.isPrivate,
     status: row.answeredAt ? "answered" : "pending",
     createdAt: row.createdAt,
@@ -180,11 +182,22 @@ export async function markInquiryNotified(id: number): Promise<void> {
   await db.update(inquiries).set({ notifiedAt: new Date() }).where(eq(inquiries.id, id));
 }
 
-/** 보유 기간이 지난 문의 파기 (개인정보처리방침 — 작성일로부터 2년). 삭제한 건수를 돌려준다 */
-export async function purgeInquiriesCreatedBefore(before: Date): Promise<number> {
+/**
+ * 보유 기간이 지난 문의의 개인정보 파기 (개인정보처리방침 — 작성일로부터 2년).
+ * 제목·내용·답변은 업무 기록으로 남기고, 이름·이메일·연락처·비밀번호·작성 브라우저 식별값만 지운다.
+ * 파기한 건수를 돌려준다.
+ */
+export async function anonymizeInquiriesCreatedBefore(before: Date): Promise<number> {
   const rows = await db
-    .delete(inquiries)
-    .where(lt(inquiries.createdAt, before))
+    .update(inquiries)
+    .set({
+      authorName: ANONYMIZED_AUTHOR,
+      email: "",
+      phone: null,
+      passwordHash: null,
+      ownerKeyHash: null,
+    })
+    .where(and(lt(inquiries.createdAt, before), ne(inquiries.email, "")))
     .returning({ id: inquiries.id });
   return rows.length;
 }

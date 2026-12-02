@@ -40,12 +40,18 @@ function AnswerFormInner({
           required
         />
       </Field>
-      <Checkbox
-        name="notify"
-        defaultChecked={state.values ? state.values.notify === "on" : true}
-        label={`작성자(${email})에게 답변 알림 메일 보내기`}
-      />
-      {!mailConfigured && (
+      {email ? (
+        <Checkbox
+          name="notify"
+          defaultChecked={state.values ? state.values.notify === "on" : true}
+          label={`작성자(${email})에게 답변 알림 메일 보내기`}
+        />
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          작성자 개인정보가 파기되어 알림 메일을 보낼 수 없습니다.
+        </p>
+      )}
+      {email && !mailConfigured && (
         <p className="text-xs text-muted-foreground">
           메일 서버(SMTP)가 설정되지 않아 현재는 메일이 발송되지 않습니다. 운영 환경의 .env 에 SMTP
           정보를 입력하세요.

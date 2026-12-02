@@ -6,7 +6,7 @@
  */
 export const privacyPolicy = {
   /** 시행일 (YYYY년 M월 D일) — 사이트 공개일 */
-  effectiveDate: null as string | null,
+  effectiveDate: "2026년 12월 1일" as string | null,
 
   /**
    * 문의 게시판 개인정보 보유 기간 — TECH-008 자동 파기 기준.

@@ -8,6 +8,7 @@ import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
 import { Badge, Card } from "@/components/ui/feedback";
 import { deleteAnswerAction, deleteInquiryAction } from "@/lib/actions/inquiry-admin.actions";
 import { requireAdmin } from "@/lib/auth/guard";
+import { isAnonymizedInquiry } from "@/lib/inquiry/anonymized";
 import { isMailConfigured } from "@/lib/mail/mailer";
 import * as inquiryRepository from "@/lib/repositories/inquiry.repository";
 import { formatDateTime } from "@/lib/utils/format";
@@ -26,6 +27,7 @@ async function Content({ params }: PageProps<"/admin/inquiries/[id]">) {
   await requireAdmin();
   const inquiry = await inquiryRepository.findInquiry(Number((await params).id));
   if (!inquiry) notFound();
+  const anonymized = isAnonymizedInquiry(inquiry);
 
   return (
     <>
@@ -56,12 +58,16 @@ async function Content({ params }: PageProps<"/admin/inquiries/[id]">) {
             <dd>{inquiry.authorName}</dd>
             <dt className="text-muted-foreground">이메일</dt>
             <dd>
-              <a href={`mailto:${inquiry.email}`} className="text-primary underline">
-                {inquiry.email}
-              </a>
+              {anonymized ? (
+                <span className="text-muted-foreground">보유 기간 경과로 파기됨</span>
+              ) : (
+                <a href={`mailto:${inquiry.email}`} className="text-primary underline">
+                  {inquiry.email}
+                </a>
+              )}
             </dd>
             <dt className="text-muted-foreground">연락처</dt>
-            <dd>{inquiry.phone ?? "-"}</dd>
+            <dd>{anonymized ? "-" : (inquiry.phone ?? "-")}</dd>
             <dt className="text-muted-foreground">등록일</dt>
             <dd>{formatDateTime(inquiry.createdAt)}</dd>
           </dl>
