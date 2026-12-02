@@ -13,7 +13,7 @@ export function StaticChartCard({
   const Heading = headingLevel === 4 ? "h4" : "h3";
   const notes = splitNotes(chart.notes);
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+    <section data-reveal-auto className="rounded-2xl border border-border bg-card p-5 sm:p-6">
       <Heading className="text-lg font-bold">{chart.title}</Heading>
       {chart.description && (
         <p className="mt-1 text-sm text-muted-foreground">{chart.description}</p>
