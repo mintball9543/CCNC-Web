@@ -88,8 +88,10 @@ export function chungnamLocalTotals(data: StaticChart): { year: string; total: n
  * 도 관리 부문 합을 실적으로 쓰고, 그 기준연도 값에 기본계획 감축률을 적용해 목표를 계산한다.
  */
 export function chungnamPathway(data: StaticChart, plan: CarbonPlan): PathwayPoint[] {
-  const totals = chungnamLocalTotals(data);
-  const base = totals.find((t) => t.year === plan.baseYear);
+  const all = chungnamLocalTotals(data);
+  const base = all.find((t) => t.year === plan.baseYear);
+  // 기준연도부터 그린다 (기준연도 이전은 감축 경로와 무관하고, 모바일에서 막대가 좁아진다)
+  const totals = base ? all.filter((t) => Number(t.year) >= Number(base.year)) : all;
   return [
     ...totals.map((t) => ({ year: t.year, value: t.total, kind: "actual" as const })),
     // 기준연도 실적이 없으면 목표값을 계산할 수 없으므로 뺀다

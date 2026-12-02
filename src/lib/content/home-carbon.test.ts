@@ -63,6 +63,15 @@ describe("메인 충남 탄소중립 데이터", () => {
       { year: "2023", total: 17.6 },
     ]);
     const path = chungnamPathway(DATA, PLAN);
+    // 기준연도(2018)부터 그린다
+    expect(path.filter((p) => p.kind === "actual").map((p) => p.year)).toEqual([
+      "2018",
+      "2019",
+      "2020",
+      "2021",
+      "2022",
+      "2023",
+    ]);
     expect(path.find((p) => p.kind === "target")).toEqual({
       year: "2030",
       value: 10.7,

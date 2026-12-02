@@ -10,6 +10,9 @@ import {
 } from "@/lib/content/home-carbon";
 import { cn } from "@/lib/utils/cn";
 
+/** 증감률: +1.2% / −6.4% */
+const fmtChange = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v))}%`;
+
 const fmt = (v: number) =>
   v.toLocaleString("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -183,6 +186,7 @@ function PathwayCard({
   source: string;
 }) {
   const max = Math.max(...pathway.map((p) => p.value));
+  const baseValue = pathway.find((p) => p.kind === "actual" && p.year === plan.baseYear)?.value;
   const firstPlanIdx = pathway.findIndex((p) => p.kind !== "actual");
 
   return (
@@ -208,9 +212,14 @@ function PathwayCard({
       <ol className="mt-4 flex gap-1.5 sm:gap-3">
         {pathway.map((p, i) => {
           const isBase = p.year === plan.baseYear;
+          // 기준연도 대비 증감률 (실적만) — 막대 높이 차이가 작아도 변화를 숫자로 보이도록
+          const change =
+            p.kind === "actual" && !isBase && baseValue
+              ? Math.round(((p.value - baseValue) / baseValue) * 1000) / 10
+              : null;
           const label =
             p.kind === "actual"
-              ? `${p.year}년 실적 ${fmt(p.value)} ${unit}`
+              ? `${p.year}년 실적 ${fmt(p.value)} ${unit}${change !== null ? ` (${plan.baseYear}년 대비 ${fmtChange(change)})` : ""}`
               : p.kind === "target"
                 ? `${p.year}년 목표 ${fmt(p.value)} ${unit} (${plan.baseYear}년 대비 ${p.rate}% 감축)`
                 : `${p.year}년 목표 순배출량 0 (탄소중립)`;
@@ -266,6 +275,16 @@ function PathwayCard({
               >
                 {p.year}
                 {isBase && <span className="block font-semibold text-foreground">기준</span>}
+                {change !== null && (
+                  <span
+                    className={cn(
+                      "block text-[10px] font-semibold tracking-tight whitespace-nowrap sm:text-[11px]",
+                      change < 0 ? "text-primary" : "text-foreground",
+                    )}
+                  >
+                    {fmtChange(change)}
+                  </span>
+                )}
                 {p.kind === "target" && (
                   <span className="block font-semibold text-primary">목표</span>
                 )}
@@ -285,7 +304,8 @@ function PathwayCard({
           `${plan.targets.map((t) => `${t.year}년`).join("·")} 값은 ${plan.baseYear}년 도 관리 부문 배출량에 기본계획 감축률 ${plan.targets
             .map((t) => `${t.rate}%`)
             .join("·")}를 적용해 계산한 값입니다. `}
-        {plan.netZeroYear}년은 순배출량(배출량 − 흡수·제거량) 0을 뜻합니다.
+        {plan.netZeroYear}년은 순배출량(배출량 − 흡수·제거량) 0을 뜻합니다. 연도 아래 % 는{" "}
+        {plan.baseYear}년 대비 증감률입니다.
       </p>
       <dl className="mt-3 space-y-1 rounded-xl bg-muted/60 p-3 text-xs text-muted-foreground">
         <div>
