@@ -14,7 +14,9 @@ describe("센터장 인사말", () => {
     const at = (year: string) =>
       CHUNGNAM_TARGETS_DATA.rows.find((r) => r.label === year)?.values[0];
     expect(at("2018")).toBe(0);
-    expect(text).toContain(`2030년까지 온실가스를 2018년 대비 ${at("2030")}% 줄이고`);
+    expect(text).toContain(
+      `2030년까지 도가 관리하는 건물·수송·농축수산·폐기물 부문 온실가스를 2018년 대비 ${at("2030")}% 줄이고`,
+    );
     expect(at("2045")).toBe(100);
     expect(text).toContain("2045년 탄소중립");
   });

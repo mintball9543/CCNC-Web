@@ -9,6 +9,7 @@ import {
   carbonPlanGoal,
   carbonPlanMilestones,
   chungnamDirectLatest,
+  chungnamLocalTotals,
   chungnamPathway,
   chungnamSectorShares,
   chungnamTotals,
@@ -20,15 +21,15 @@ describe("메인 충남 탄소중립 데이터", () => {
   it("목표 자료에서 기본계획 목표 문구·이정표를 만든다 (기존 문구와 같음)", () => {
     expect(PLAN).toMatchObject({
       baseYear: "2018",
-      targets: [{ year: "2030", rate: 40 }],
+      targets: [{ year: "2030", rate: 43 }],
       netZeroYear: "2045",
     });
     expect(carbonPlanGoal(PLAN)).toBe(
-      "2018년 온실가스 배출량 대비 2030년까지 40% 감축, 2045년 탄소중립 실현",
+      "2018년 온실가스 배출량 대비 2030년까지 43% 감축, 2045년 탄소중립 실현",
     );
     expect(carbonPlanMilestones(PLAN)).toEqual([
       { year: "2018", label: "기준연도 배출량" },
-      { year: "2030", label: "40% 감축" },
+      { year: "2030", label: "43% 감축" },
       { year: "2045", label: "탄소중립 실현" },
     ]);
   });
@@ -52,11 +53,18 @@ describe("메인 충남 탄소중립 데이터", () => {
     });
   });
 
-  it("감축 경로: 실적 8년 → 2030 목표 47.1 → 2045 순배출 0", () => {
+  it("감축 경로: 도 관리 부문(건물·수송·농축산·폐기물) 합 실적 → 2030 목표(2018 × 57%) → 2045 0", () => {
+    expect(chungnamLocalTotals(DATA).filter((t) => Number(t.year) >= 2018)).toEqual([
+      { year: "2018", total: 18.8 },
+      { year: "2019", total: 18.4 },
+      { year: "2020", total: 17.5 },
+      { year: "2021", total: 17.9 },
+      { year: "2022", total: 18 },
+      { year: "2023", total: 17.6 },
+    ]);
     const path = chungnamPathway(DATA, PLAN);
+    // 기준연도(2018)부터 그린다
     expect(path.filter((p) => p.kind === "actual").map((p) => p.year)).toEqual([
-      "2016",
-      "2017",
       "2018",
       "2019",
       "2020",
@@ -66,11 +74,11 @@ describe("메인 충남 탄소중립 데이터", () => {
     ]);
     expect(path.find((p) => p.kind === "target")).toEqual({
       year: "2030",
-      value: 49.6,
+      value: 10.7,
       kind: "target",
-      rate: 40,
+      rate: 43,
     });
-    expect(path[path.length - 1]).toEqual({ year: "2045", value: 0, kind: "netZero" });
+    expect(path.at(-1)).toEqual({ year: "2045", value: 0, kind: "netZero" });
   });
 
   it("부문별 비중은 최신 연도 기준이고 합이 100% 이다", () => {
@@ -91,10 +99,10 @@ describe("메인 충남 탄소중립 데이터", () => {
     const path = chungnamPathway(next, PLAN);
     expect(path.filter((p) => p.kind === "actual").at(-1)).toEqual({
       year: "2024",
-      value: 70.2,
+      value: 17.2,
       kind: "actual",
     });
-    expect(path.find((p) => p.kind === "target")?.value).toBe(49.6);
+    expect(path.find((p) => p.kind === "target")?.value).toBe(10.7);
   });
 
   it("메인 직접배출량은 충남 직접·간접 자료의 최신 연도 직접배출량(발전 포함)이다", () => {

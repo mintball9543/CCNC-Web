@@ -2,8 +2,16 @@ import Link from "next/link";
 import { ArrowRight, Leaf } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import type { StaticChart } from "@/lib/content/carbon-info";
-import { type CarbonPlan, chungnamPathway, chungnamSectorShares } from "@/lib/content/home-carbon";
+import {
+  type CarbonPlan,
+  chungnamLocalTotals,
+  chungnamPathway,
+  chungnamSectorShares,
+} from "@/lib/content/home-carbon";
 import { cn } from "@/lib/utils/cn";
+
+/** 증감률: +1.2% / −6.4% */
+const fmtChange = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v))}%`;
 
 const fmt = (v: number) =>
   v.toLocaleString("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -33,6 +41,7 @@ export function CarbonDataSection({
   const unit = data.unit;
   const source = data.source ?? "";
   const pathway = chungnamPathway(data, plan);
+  const latestLocal = chungnamLocalTotals(data).at(-1);
   const firstTarget = plan.targets[0];
   const { year, total, sectors } = chungnamSectorShares(data);
   const localShare =
@@ -49,24 +58,32 @@ export function CarbonDataSection({
           충청남도는{" "}
           {plan.targets.length > 0 &&
             `${plan.baseYear}년 대비 ${plan.targets
-              .map((t) => `${t.year}년까지 온실가스 ${t.rate}% 감축`)
+              .map((t) => `${t.year}년까지 도 관리 부문 온실가스 ${t.rate}% 감축`)
               .join(", ")}, `}
           {plan.netZeroYear}년 탄소중립을 목표로 합니다.
         </p>
 
-        <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <KeyFigure
-            label={`${year}년 충남 총배출량`}
-            value={fmt(total)}
-            unit={unit}
-            note="기본계획 산정 기준 · 발전 제외, 전력·열 사용 포함"
-          />
+        <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {direct && (
             <KeyFigure
               label={`${direct.year}년 충남 직접배출량`}
               value={fmt(direct.value)}
               unit={directUnit ?? unit}
-              note="지역 인벤토리 · 도내 발전소 배출 포함"
+              note="도내에서 실제 배출된 양 · 발전소 포함"
+            />
+          )}
+          <KeyFigure
+            label={`${year}년 충남 총배출량`}
+            value={fmt(total)}
+            unit={unit}
+            note="가이드라인 기준 · 발전 제외, 전력·열 사용 포함"
+          />
+          {latestLocal && (
+            <KeyFigure
+              label={`${latestLocal.year}년 도 관리 부문 배출량`}
+              value={fmt(latestLocal.total)}
+              unit={unit}
+              note="건물·수송·농축산·폐기물 · 감축 목표의 기준"
             />
           )}
           {firstTarget && (
@@ -74,6 +91,7 @@ export function CarbonDataSection({
               label={`${firstTarget.year}년 감축 목표 (${plan.baseYear}년 대비)`}
               value={`${firstTarget.rate}`}
               unit="%"
+              note="도 관리 부문 배출량 기준"
               accent
             />
           )}
@@ -82,8 +100,9 @@ export function CarbonDataSection({
 
         <p className="mt-3 text-xs text-muted-foreground">
           모두 충청남도 수치입니다. 총배출량은 환경부 기본계획 수립 가이드라인(2023)에 따라
-          직접배출량에서 전력·열 생산(발전) 배출을 빼고 도내 전력·열 사용(간접) 배출을 더한 값으로,
-          2030년 감축 목표의 기준이 됩니다.
+          직접배출량에서 전력·열 생산(발전) 배출을 빼고 도내 전력·열 사용(간접) 배출을 더한
+          값입니다. 이 중 전환·산업은 국가가 관리하고, 도의 감축 목표는 도가 관리하는 건물·수송·
+          농축산·폐기물 부문(도 관리 부문) 배출량을 기준으로 합니다.
         </p>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-5">
@@ -167,6 +186,12 @@ function PathwayCard({
   source: string;
 }) {
   const max = Math.max(...pathway.map((p) => p.value));
+  // 실적 차이가 잘 보이도록 세로축을 0이 아닌 값부터 시작한다.
+  // 2030 목표 막대도 보이도록 0보다 큰 값 중 가장 작은 값보다 1 작은 정수에서 자른다 (축 생략 표시).
+  const positives = pathway.map((p) => p.value).filter((v) => v > 0);
+  const floor = positives.length > 0 ? Math.max(0, Math.floor(Math.min(...positives)) - 1) : 0;
+  const barHeight = (v: number) => `${Math.max(((v - floor) / (max - floor || 1)) * 100, 2)}%`;
+  const baseValue = pathway.find((p) => p.kind === "actual" && p.year === plan.baseYear)?.value;
   const firstPlanIdx = pathway.findIndex((p) => p.kind !== "actual");
 
   return (
@@ -174,7 +199,7 @@ function PathwayCard({
       <figcaption>
         <h3 className="text-lg font-bold">{plan.netZeroYear} 탄소중립까지의 감축 경로</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          총배출량 실적(흡수원 제외)과 기본계획 목표 · 단위: {unit}
+          도 관리 부문(건물·수송·농축수산·폐기물) 배출 실적과 기본계획 목표 · 단위: {unit}
         </p>
       </figcaption>
 
@@ -187,14 +212,25 @@ function PathwayCard({
           <span className="size-3 rounded-sm border-2 border-dashed border-primary bg-primary-soft" />
           감축 목표
         </li>
+        {floor > 0 && (
+          <li className="flex items-center gap-1.5">
+            <span className="font-bold text-foreground">≈</span>
+            세로축 {floor}부터 (일부 생략)
+          </li>
+        )}
       </ul>
 
       <ol className="mt-4 flex gap-1.5 sm:gap-3">
         {pathway.map((p, i) => {
           const isBase = p.year === plan.baseYear;
+          // 기준연도 대비 증감률 (실적만) — 막대 높이 차이가 작아도 변화를 숫자로 보이도록
+          const change =
+            p.kind === "actual" && !isBase && baseValue
+              ? Math.round(((p.value - baseValue) / baseValue) * 1000) / 10
+              : null;
           const label =
             p.kind === "actual"
-              ? `${p.year}년 실적 ${fmt(p.value)} ${unit}`
+              ? `${p.year}년 실적 ${fmt(p.value)} ${unit}${change !== null ? ` (${plan.baseYear}년 대비 ${fmtChange(change)})` : ""}`
               : p.kind === "target"
                 ? `${p.year}년 목표 ${fmt(p.value)} ${unit} (${plan.baseYear}년 대비 ${p.rate}% 감축)`
                 : `${p.year}년 목표 순배출량 0 (탄소중립)`;
@@ -239,7 +275,7 @@ function PathwayCard({
                           ? cn("bg-[var(--series-2)]", !isBase && "opacity-60")
                           : "border-2 border-b-0 border-dashed border-primary bg-primary-soft",
                       )}
-                      style={{ height: `${(p.value / max) * 100}%` }}
+                      style={{ height: barHeight(p.value) }}
                     />
                   </>
                 )}
@@ -250,6 +286,16 @@ function PathwayCard({
               >
                 {p.year}
                 {isBase && <span className="block font-semibold text-foreground">기준</span>}
+                {change !== null && (
+                  <span
+                    className={cn(
+                      "block text-[10px] font-semibold tracking-tight whitespace-nowrap sm:text-[11px]",
+                      change < 0 ? "text-primary" : "text-foreground",
+                    )}
+                  >
+                    {fmtChange(change)}
+                  </span>
+                )}
                 {p.kind === "target" && (
                   <span className="block font-semibold text-primary">목표</span>
                 )}
@@ -266,13 +312,29 @@ function PathwayCard({
 
       <p className="mt-4 text-xs text-muted-foreground">
         {plan.targets.length > 0 &&
-          `${plan.targets.map((t) => `${t.year}년`).join("·")} 값은 ${plan.baseYear}년 총배출량에 ${plan.targets
+          `${plan.targets.map((t) => `${t.year}년`).join("·")} 값은 ${plan.baseYear}년 도 관리 부문 배출량에 기본계획 감축률 ${plan.targets
             .map((t) => `${t.rate}%`)
-            .join("·")} 감축을 적용해 계산한 값입니다. `}
-        {plan.netZeroYear}년은 순배출량(배출량 − 흡수·제거량) 0을 뜻합니다.
-        <br />
-        자료: {source} · {plan.source}
+            .join("·")}를 적용해 계산한 값입니다. `}
+        {plan.netZeroYear}년은 순배출량(배출량 − 흡수·제거량) 0을 뜻합니다. 연도 아래 % 는{" "}
+        {plan.baseYear}년 대비 증감률이며, 차이가 잘 보이도록 세로축 아래쪽을 생략했습니다.
       </p>
+      <dl className="mt-3 space-y-1 rounded-xl bg-muted/60 p-3 text-xs text-muted-foreground">
+        <div>
+          <dt className="inline font-semibold text-foreground">산정 기준</dt>{" "}
+          <dd className="inline">
+            지역 온실가스 인벤토리(2006 IPCC 지침)에서 건물(가정·상업·공공·농림어업 연료)·수송·
+            농축산·폐기물 배출에 각 부문의 전력·열 사용(간접) 배출을 더한 값입니다. 기본계획은 이전
+            지침의 2022년 인벤토리를 써서 2018년 값이 17.8로 조금 다르며, 같은 기준끼리 비교하도록
+            감축률만 기본계획 값을 적용했습니다.
+          </dd>
+        </div>
+        <div>
+          <dt className="inline font-semibold text-foreground">자료</dt>{" "}
+          <dd className="inline">
+            {source} · 감축률: {plan.source}
+          </dd>
+        </div>
+      </dl>
     </figure>
   );
 }

@@ -13,7 +13,7 @@ const round1 = (v: number) => Math.round(v * 10) / 10;
 export interface CarbonPlan {
   /** 기준연도 (예: "2018") */
   baseYear: string;
-  /** 중간 감축 목표 (예: 2030년 40%) */
+  /** 중간 감축 목표 (예: 2030년 43%) */
   targets: { year: string; rate: number }[];
   /** 탄소중립(순배출 0) 연도 */
   netZeroYear: string;
@@ -32,7 +32,7 @@ export function carbonPlan(data: StaticChart): CarbonPlan {
   };
 }
 
-/** "2018년 온실가스 배출량 대비 2030년까지 40% 감축, 2045년 탄소중립 실현" */
+/** "2018년 온실가스 배출량 대비 2030년까지 43% 감축, 2045년 탄소중립 실현" */
 export function carbonPlanGoal(plan: CarbonPlan): string {
   const targets = plan.targets.map((t) => `${t.year}년까지 ${t.rate}% 감축`).join(", ");
   return [
@@ -69,10 +69,29 @@ export interface PathwayPoint {
   rate?: number;
 }
 
-/** 실적(첫 연도~최신) → 중간 목표(기준연도 × (1 − 감축률)) → 탄소중립 순배출 0 */
+/** 도 관리 부문(지자체 관리권한) = 건물·수송·농축산·폐기물 (부문별 총배출량 자료의 2~5번째 열) */
+const LOCAL_SECTORS = [1, 2, 3, 4] as const;
+
+/** 연도별 도 관리 부문 배출량 — 부문 값을 더해 소수 첫째 자리로 */
+export function chungnamLocalTotals(data: StaticChart): { year: string; total: number }[] {
+  return data.rows.map((r) => ({
+    year: r.label,
+    total: round1(LOCAL_SECTORS.reduce((sum, i) => sum + (r.values[i] ?? 0), 0)),
+  }));
+}
+
+/**
+ * 감축 경로 — 기본계획의 감축 목표는 도 관리대상(지자체 관리권한: 건물·수송·농축수산·폐기물)
+ * 배출량 기준이다 (기본계획 2024.4, 153쪽·217~218쪽 표 5-1: 2018년 대비 2030년 43.1% 감축).
+ * 기본계획의 배출량(2022년 인벤토리)은 2006 IPCC 지침으로 다시 산정된 최신 인벤토리와 달라,
+ * 같은 기준끼리 비교하도록 '충청남도 부문별 총배출량'(최신 인벤토리로 센터 산정)의
+ * 도 관리 부문 합을 실적으로 쓰고, 그 기준연도 값에 기본계획 감축률을 적용해 목표를 계산한다.
+ */
 export function chungnamPathway(data: StaticChart, plan: CarbonPlan): PathwayPoint[] {
-  const totals = chungnamTotals(data);
-  const base = totals.find((t) => t.year === plan.baseYear);
+  const all = chungnamLocalTotals(data);
+  const base = all.find((t) => t.year === plan.baseYear);
+  // 기준연도부터 그린다 (기준연도 이전은 감축 경로와 무관하고, 모바일에서 막대가 좁아진다)
+  const totals = base ? all.filter((t) => Number(t.year) >= Number(base.year)) : all;
   return [
     ...totals.map((t) => ({ year: t.year, value: t.total, kind: "actual" as const })),
     // 기준연도 실적이 없으면 목표값을 계산할 수 없으므로 뺀다
@@ -84,7 +103,7 @@ export function chungnamPathway(data: StaticChart, plan: CarbonPlan): PathwayPoi
           rate: t.rate,
         }))
       : []),
-    { year: plan.netZeroYear, value: 0, kind: "netZero" },
+    { year: plan.netZeroYear, value: 0, kind: "netZero" as const },
   ];
 }
 
