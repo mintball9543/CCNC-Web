@@ -50,6 +50,12 @@ export async function saveAnswerAction(
 
   const inquiry = await inquiryRepository.findInquiry(id);
   if (!inquiry) return { ok: false, message: "문의를 찾을 수 없습니다." };
+  if (!inquiry.email) {
+    return {
+      ok: true,
+      message: "답변이 저장되었습니다. (작성자 개인정보가 파기되어 메일은 보내지 않았습니다)",
+    };
+  }
   const mail = inquiryAnsweredMail({
     siteName: siteConfig.name,
     authorName: inquiry.authorName,

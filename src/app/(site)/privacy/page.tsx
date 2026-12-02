@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Container } from "@/components/ui/container";
 import { privacyPolicy as p } from "@/lib/config/privacy";
 import { siteConfig } from "@/lib/config/site";
+import { getContactSettings } from "@/lib/queries/site";
 
 export const metadata: Metadata = {
   title: "개인정보처리방침",
@@ -36,8 +37,7 @@ const SECTIONS = [
   { id: "rights", title: "정보주체와 법정대리인의 권리·의무 및 행사 방법" },
   { id: "safety", title: "개인정보의 안전성 확보 조치" },
   { id: "cookies", title: "자동 수집 장치의 설치·운영 및 거부" },
-  { id: "officer", title: "개인정보 보호책임자" },
-  { id: "request", title: "개인정보 열람청구 접수·처리 부서" },
+  { id: "officer", title: "개인정보 보호책임자 및 열람청구 접수·처리" },
   { id: "remedy", title: "권익침해 구제 방법" },
   { id: "changes", title: "개인정보처리방침의 변경" },
 ] as const;
@@ -86,7 +86,8 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 const ol = "list-decimal space-y-1.5 pl-5";
 const ul = "list-disc space-y-1.5 pl-5";
 
-export default function Page() {
+export default async function Page() {
+  const contact = await getContactSettings();
   return (
     <Container className="py-12">
       <h1 className="mb-6 text-3xl font-bold">개인정보처리방침</h1>
@@ -172,6 +173,11 @@ export default function Page() {
           <p className="text-sm text-muted-foreground">
             ※ 문의 게시판 목록에는 작성자 이름의 일부만 표시되며, 이메일·연락처는 공개되지 않습니다.
           </p>
+          <p className="text-sm text-muted-foreground">
+            ※ 보유 기간이 지나면 이름·이메일·연락처·비밀번호 등 작성자를 알아볼 수 있는 정보는
+            파기하고, 문의 제목·내용과 답변은 작성자를 알 수 없는 상태로 업무 기록으로 보존합니다.
+            문의 내용에는 주민등록번호, 주소 등 개인정보를 적지 마시기 바랍니다.
+          </p>
           <p>
             센터가 처리하는 개인정보파일의 등록 현황은 개인정보 포털(
             <a
@@ -241,7 +247,8 @@ export default function Page() {
             <li>
               파기 방법: 전자적 파일 형태의 정보는 복구·재생할 수 없도록 기술적 방법으로 삭제하며,
               종이 문서에 기록된 개인정보는 분쇄하거나 소각하여 파기합니다. 관리자 접속기록은 보존
-              기간이 지나면 자동으로 삭제됩니다.
+              기간이 지나면 자동으로 삭제되며, 문의 게시판의 작성자 정보는 보유 기간이 지나면
+              자동으로 삭제됩니다(문의 내용과 답변은 작성자를 알 수 없는 상태로 보존).
             </li>
           </ol>
         </Section>
@@ -330,55 +337,34 @@ export default function Page() {
             <li>
               정보주체는 웹 브라우저 설정(예: 설정 &gt; 개인정보 및 보안 &gt; 쿠키 및 기타 사이트
               데이터)에서 쿠키 저장을 거부하거나 삭제할 수 있습니다. 쿠키 저장을 거부하거나 삭제하면
-              공개 문의를 작성한 브라우저에서 해당 문의를 수정·삭제할 수 없으며, 이 경우 제10조의
-              부서로 요청하시기 바랍니다.
+              공개 문의를 작성한 브라우저에서 해당 문의를 수정·삭제할 수 없으며, 이 경우 제9조의
+              연락처로 요청하시기 바랍니다.
             </li>
           </ol>
         </Section>
 
         <Section index={8}>
           <p>
-            센터는 개인정보 처리에 관한 업무를 총괄해서 책임지고, 개인정보 처리와 관련한 정보주체의
-            불만 처리 및 피해 구제 등을 위하여 아래와 같이 개인정보 보호책임자를 지정하고 있습니다.
+            개인정보 처리에 관한 업무는 {ORG}가 총괄하여 책임집니다. 개인정보 처리와 관련한 문의,
+            불만 처리, 피해 구제와 「개인정보 보호법」 제35조에 따른 개인정보 열람 청구 등은 아래
+            연락처로 신청할 수 있으며, 센터는 이를 지체 없이 처리하겠습니다.
           </p>
           <Table
-            head={["구분", "성명", "직위", "연락처"]}
+            head={["구분", "담당", "연락처"]}
             rows={[
               [
-                "개인정보 보호책임자",
-                <Value key="n" value={p.officer.name} label="성명" />,
-                <Value key="p" value={p.officer.position} label="직위" />,
+                "개인정보 보호책임자 및 열람청구 접수·처리",
+                ORG,
                 <>
-                  <Value value={p.officer.phone} label="전화" />
-                  <br />
-                  <Value value={p.officer.email} label="전자우편" />
-                </>,
-              ],
-            ]}
-          />
-        </Section>
-
-        <Section index={9}>
-          <p>
-            정보주체는 「개인정보 보호법」 제35조에 따른 개인정보의 열람 청구를 아래 부서에 할 수
-            있으며, 센터는 정보주체의 개인정보 열람 청구가 신속하게 처리되도록 노력하겠습니다.
-          </p>
-          <Table
-            head={["부서명", "담당자", "연락처"]}
-            rows={[
-              [
-                <Value key="d" value={p.department.name} label="담당부서" />,
-                <Value key="m" value={p.department.manager} label="담당자" />,
-                <>
-                  <Value value={p.department.phone} label="전화" />
-                  <br />
-                  <Value value={p.department.email} label="전자우편" />
+                  {contact.phone && <>전화 {contact.phone}</>}
+                  {contact.phone && contact.email && <br />}
+                  {contact.email && <>전자우편 {contact.email}</>}
                 </>,
               ],
             ]}
           />
           <p>
-            정보주체는 위 부서 외에 개인정보보호위원회의 &lsquo;개인정보 포털&rsquo;(
+            정보주체는 센터 외에 개인정보보호위원회의 &lsquo;개인정보 포털&rsquo;(
             <a
               href="https://www.privacy.go.kr"
               target="_blank"
@@ -391,7 +377,7 @@ export default function Page() {
           </p>
         </Section>
 
-        <Section index={10}>
+        <Section index={9}>
           <ol className={ol}>
             <li>
               정보주체는 개인정보침해로 인한 구제를 받기 위하여 개인정보분쟁조정위원회,
@@ -415,7 +401,7 @@ export default function Page() {
           </ol>
         </Section>
 
-        <Section index={11}>
+        <Section index={10}>
           <p>
             이 개인정보처리방침은 <Value value={p.effectiveDate} label="시행일" />
             부터 적용됩니다. 내용이 추가·삭제 또는 수정되는 경우에는 시행 전에 홈페이지를 통하여
