@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, desc, eq, inArray, isNotNull, isNull, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNotNull, isNull, lt, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { inquiries, type InquiryRow, type NewInquiryRow } from "@/lib/db/schema";
 import { maskName } from "@/lib/utils/format";
@@ -178,4 +178,13 @@ export async function countPendingInquiries(): Promise<number> {
 
 export async function markInquiryNotified(id: number): Promise<void> {
   await db.update(inquiries).set({ notifiedAt: new Date() }).where(eq(inquiries.id, id));
+}
+
+/** 보유 기간이 지난 문의 파기 (개인정보처리방침 — 작성일로부터 2년). 삭제한 건수를 돌려준다 */
+export async function purgeInquiriesCreatedBefore(before: Date): Promise<number> {
+  const rows = await db
+    .delete(inquiries)
+    .where(lt(inquiries.createdAt, before))
+    .returning({ id: inquiries.id });
+  return rows.length;
 }

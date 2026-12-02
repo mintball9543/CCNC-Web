@@ -8,8 +8,11 @@ export const privacyPolicy = {
   /** 시행일 (YYYY년 M월 D일) — 사이트 공개일 */
   effectiveDate: null as string | null,
 
-  /** 문의 게시판 개인정보 보유 기간 (예: "답변 완료 후 3년") — TECH-008 자동 파기 기준 */
-  inquiryRetention: null as string | null,
+  /**
+   * 문의 게시판 개인정보 보유 기간 — TECH-008 자동 파기 기준.
+   * 작성자 확인 쿠키(2년)와 맞춰 작성일로부터 2년.
+   */
+  inquiryRetention: "문의 작성일로부터 2년" as string | null,
 
   /** 관리자 접속기록 보존 기간 — 코드의 AUDIT_RETENTION_DAYS(365일)와 같아야 한다 */
   auditLogRetention: "1년",
@@ -20,21 +23,7 @@ export const privacyPolicy = {
   /** 관리자 로그인 쿠키 유효 기간 — src/lib/auth/token.ts 의 SESSION_MAX_AGE_SECONDS */
   adminSessionAge: "8시간",
 
-  /** 개인정보 보호책임자 */
-  officer: {
-    name: null as string | null,
-    position: null as string | null,
-    phone: null as string | null,
-    email: null as string | null,
-  },
-
-  /** 개인정보 보호 담당부서 (열람청구 접수·처리 부서) */
-  department: {
-    name: null as string | null,
-    manager: null as string | null,
-    phone: null as string | null,
-    email: null as string | null,
-  },
+  // 개인정보 보호책임자·열람청구 창구는 센터 자체로 표시하고, 연락처는 관리자 > 기관 정보 값을 쓴다
 
   /** 개인정보 처리 위탁 — 수탁자(업체명)가 정해지지 않은 업무는 null */
   processors: [
