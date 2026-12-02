@@ -186,6 +186,11 @@ function PathwayCard({
   source: string;
 }) {
   const max = Math.max(...pathway.map((p) => p.value));
+  // 실적 차이가 잘 보이도록 세로축을 0이 아닌 값부터 시작한다.
+  // 2030 목표 막대도 보이도록 0보다 큰 값 중 가장 작은 값보다 1 작은 정수에서 자른다 (축 생략 표시).
+  const positives = pathway.map((p) => p.value).filter((v) => v > 0);
+  const floor = positives.length > 0 ? Math.max(0, Math.floor(Math.min(...positives)) - 1) : 0;
+  const barHeight = (v: number) => `${Math.max(((v - floor) / (max - floor || 1)) * 100, 2)}%`;
   const baseValue = pathway.find((p) => p.kind === "actual" && p.year === plan.baseYear)?.value;
   const firstPlanIdx = pathway.findIndex((p) => p.kind !== "actual");
 
@@ -207,6 +212,12 @@ function PathwayCard({
           <span className="size-3 rounded-sm border-2 border-dashed border-primary bg-primary-soft" />
           감축 목표
         </li>
+        {floor > 0 && (
+          <li className="flex items-center gap-1.5">
+            <span className="font-bold text-foreground">≈</span>
+            세로축 {floor}부터 (일부 생략)
+          </li>
+        )}
       </ul>
 
       <ol className="mt-4 flex gap-1.5 sm:gap-3">
@@ -264,7 +275,7 @@ function PathwayCard({
                           ? cn("bg-[var(--series-2)]", !isBase && "opacity-60")
                           : "border-2 border-b-0 border-dashed border-primary bg-primary-soft",
                       )}
-                      style={{ height: `${(p.value / max) * 100}%` }}
+                      style={{ height: barHeight(p.value) }}
                     />
                   </>
                 )}
@@ -305,7 +316,7 @@ function PathwayCard({
             .map((t) => `${t.rate}%`)
             .join("·")}를 적용해 계산한 값입니다. `}
         {plan.netZeroYear}년은 순배출량(배출량 − 흡수·제거량) 0을 뜻합니다. 연도 아래 % 는{" "}
-        {plan.baseYear}년 대비 증감률입니다.
+        {plan.baseYear}년 대비 증감률이며, 차이가 잘 보이도록 세로축 아래쪽을 생략했습니다.
       </p>
       <dl className="mt-3 space-y-1 rounded-xl bg-muted/60 p-3 text-xs text-muted-foreground">
         <div>
