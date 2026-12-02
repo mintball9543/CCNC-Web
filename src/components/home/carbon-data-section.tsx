@@ -15,7 +15,6 @@ const fmt = (v: number) =>
 export function CarbonDataSection({
   data,
   plan,
-  local,
   direct,
   directUnit,
   links,
@@ -24,8 +23,6 @@ export function CarbonDataSection({
   data: StaticChart;
   /** 기준연도·감축 목표·탄소중립 연도 */
   plan: CarbonPlan;
-  /** 도 관리 부문(지자체 관리권한) 배출량 실적 — 감축 목표의 기준 */
-  local: StaticChart;
   /** 최신 연도 충남 직접배출량(발전 포함, 지역 인벤토리) — 없으면 숨김 */
   direct?: { year: string; value: number } | null;
   directUnit?: string;
@@ -35,7 +32,7 @@ export function CarbonDataSection({
   if (data.rows.length === 0) return null;
   const unit = data.unit;
   const source = data.source ?? "";
-  const pathway = chungnamPathway(local, plan);
+  const pathway = chungnamPathway(data, plan);
   const firstTarget = plan.targets[0];
   const { year, total, sectors } = chungnamSectorShares(data);
   const localShare =
@@ -92,12 +89,7 @@ export function CarbonDataSection({
         </p>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-5">
-          <PathwayCard
-            pathway={pathway.points}
-            plan={plan}
-            unit={pathway.unit}
-            source={local.source ?? ""}
-          />
+          <PathwayCard pathway={pathway} plan={plan} unit={unit} source={source} />
           <SectorCard
             year={year}
             sectors={sectors}
@@ -171,7 +163,7 @@ function PathwayCard({
   unit,
   source,
 }: {
-  pathway: ReturnType<typeof chungnamPathway>["points"];
+  pathway: ReturnType<typeof chungnamPathway>;
   plan: CarbonPlan;
   unit: string;
   source: string;
@@ -276,13 +268,28 @@ function PathwayCard({
 
       <p className="mt-4 text-xs text-muted-foreground">
         {plan.targets.length > 0 &&
-          `${plan.targets.map((t) => `${t.year}년`).join("·")} 값은 ${plan.baseYear}년 도 관리 부문 배출량에 ${plan.targets
+          `${plan.targets.map((t) => `${t.year}년`).join("·")} 값은 ${plan.baseYear}년 도 관리 부문 배출량에 기본계획 감축률 ${plan.targets
             .map((t) => `${t.rate}%`)
-            .join("·")} 감축을 적용해 계산한 값입니다. `}
+            .join("·")}를 적용해 계산한 값입니다. `}
         {plan.netZeroYear}년은 순배출량(배출량 − 흡수·제거량) 0을 뜻합니다.
-        <br />
-        자료: {source.includes(plan.source) ? source : `${source} · ${plan.source}`}
       </p>
+      <dl className="mt-3 space-y-1 rounded-xl bg-muted/60 p-3 text-xs text-muted-foreground">
+        <div>
+          <dt className="inline font-semibold text-foreground">산정 기준</dt>{" "}
+          <dd className="inline">
+            지역 온실가스 인벤토리(2006 IPCC 지침)에서 건물(가정·상업·공공·농림어업 연료)·수송·
+            농축산·폐기물 배출에 각 부문의 전력·열 사용(간접) 배출을 더한 값입니다. 기본계획은 이전
+            지침의 2022년 인벤토리를 써서 2018년 값이 17.8로 조금 다르며, 같은 기준끼리 비교하도록
+            감축률만 기본계획 값을 적용했습니다.
+          </dd>
+        </div>
+        <div>
+          <dt className="inline font-semibold text-foreground">자료</dt>{" "}
+          <dd className="inline">
+            {source} · 감축률: {plan.source}
+          </dd>
+        </div>
+      </dl>
     </figure>
   );
 }

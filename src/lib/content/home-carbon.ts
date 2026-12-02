@@ -69,44 +69,40 @@ export interface PathwayPoint {
   rate?: number;
 }
 
+/** 도 관리 부문(지자체 관리권한) = 건물·수송·농축산·폐기물 (부문별 총배출량 자료의 2~5번째 열) */
+const LOCAL_SECTORS = [1, 2, 3, 4] as const;
+
+/** 연도별 도 관리 부문 배출량 — 부문 값을 더해 소수 첫째 자리로 */
+export function chungnamLocalTotals(data: StaticChart): { year: string; total: number }[] {
+  return data.rows.map((r) => ({
+    year: r.label,
+    total: round1(LOCAL_SECTORS.reduce((sum, i) => sum + (r.values[i] ?? 0), 0)),
+  }));
+}
+
 /**
  * 감축 경로 — 기본계획의 감축 목표는 도 관리대상(지자체 관리권한: 건물·수송·농축수산·폐기물)
- * 배출량 기준이다 (기본계획 2024.4, 153쪽·217~218쪽 표 5-1: 2018년 17,841.6천 톤 → 2030년 43.1% 감축).
- * 관리자 '지자체 관리권한 부문 배출량 실적과 전망'의 연도 행(전망 제외)을 실적으로,
- * 기준연도 실적 × (1 − 감축률)을 중간 목표로, 탄소중립 연도를 순배출 0으로 그린다.
- * 천 톤 단위 자료는 백만 톤으로 바꾼다.
+ * 배출량 기준이다 (기본계획 2024.4, 153쪽·217~218쪽 표 5-1: 2018년 대비 2030년 43.1% 감축).
+ * 기본계획의 배출량(2022년 인벤토리)은 2006 IPCC 지침으로 다시 산정된 최신 인벤토리와 달라,
+ * 같은 기준끼리 비교하도록 '충청남도 부문별 총배출량'(최신 인벤토리로 센터 산정)의
+ * 도 관리 부문 합을 실적으로 쓰고, 그 기준연도 값에 기본계획 감축률을 적용해 목표를 계산한다.
  */
-export function chungnamPathway(
-  local: StaticChart,
-  plan: CarbonPlan,
-): { unit: string; points: PathwayPoint[] } {
-  const thousand = local.unit.includes("천");
-  const unit = thousand ? local.unit.replace("천", "백만") : local.unit;
-  const toUnit = (v: number) => round1(thousand ? v / 1000 : v);
-  const actual = local.rows
-    .filter((r) => /^\d{4}$/.test(r.label.trim()))
-    .map((r) => ({ year: r.label.trim(), raw: r.values[0] }))
-    .filter(
-      (r): r is { year: string; raw: number } =>
-        typeof r.raw === "number" && Number.isFinite(r.raw),
-    );
-  const base = actual.find((a) => a.year === plan.baseYear);
-  return {
-    unit,
-    points: [
-      ...actual.map((a) => ({ year: a.year, value: toUnit(a.raw), kind: "actual" as const })),
-      // 기준연도 실적이 없으면 목표값을 계산할 수 없으므로 뺀다
-      ...(base
-        ? plan.targets.map((t) => ({
-            year: t.year,
-            value: toUnit(base.raw * (1 - t.rate / 100)),
-            kind: "target" as const,
-            rate: t.rate,
-          }))
-        : []),
-      { year: plan.netZeroYear, value: 0, kind: "netZero" as const },
-    ],
-  };
+export function chungnamPathway(data: StaticChart, plan: CarbonPlan): PathwayPoint[] {
+  const totals = chungnamLocalTotals(data);
+  const base = totals.find((t) => t.year === plan.baseYear);
+  return [
+    ...totals.map((t) => ({ year: t.year, value: t.total, kind: "actual" as const })),
+    // 기준연도 실적이 없으면 목표값을 계산할 수 없으므로 뺀다
+    ...(base
+      ? plan.targets.map((t) => ({
+          year: t.year,
+          value: round1(base.total * (1 - t.rate / 100)),
+          kind: "target" as const,
+          rate: t.rate,
+        }))
+      : []),
+    { year: plan.netZeroYear, value: 0, kind: "netZero" as const },
+  ];
 }
 
 export interface SectorShare {

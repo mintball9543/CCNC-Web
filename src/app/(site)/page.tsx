@@ -37,25 +37,16 @@ const CARBON_LINKS = [
  * 메인 비주얼 아래 영역의 순서는 관리자 > 메인 화면 순서에서 정한다.
  */
 export default async function HomePage() {
-  const [
-    navigation,
-    stats,
-    relatedSites,
-    order,
-    carbonData,
-    targets,
-    directIndirect,
-    localOutlook,
-  ] = await Promise.all([
-    getVisibleNavigation(),
-    getVisibleStats(),
-    getRelatedSites(),
-    getHomeSectionOrder(),
-    getSystemChart(SYSTEM_CHART_SLUGS.chungnamTotal),
-    getSystemChart(SYSTEM_CHART_SLUGS.chungnamTargets),
-    getSystemChart(SYSTEM_CHART_SLUGS.chungnamDirectIndirect),
-    getSystemChart(SYSTEM_CHART_SLUGS.chungnamLocalOutlook),
-  ]);
+  const [navigation, stats, relatedSites, order, carbonData, targets, directIndirect] =
+    await Promise.all([
+      getVisibleNavigation(),
+      getVisibleStats(),
+      getRelatedSites(),
+      getHomeSectionOrder(),
+      getSystemChart(SYSTEM_CHART_SLUGS.chungnamTotal),
+      getSystemChart(SYSTEM_CHART_SLUGS.chungnamTargets),
+      getSystemChart(SYSTEM_CHART_SLUGS.chungnamDirectIndirect),
+    ]);
   const showActivity = isVisible(navigation, "/news/gallery");
   const latestBoards = (["notice", "press"] as BoardKey[]).filter((key) =>
     isVisible(navigation, `/news/${key}`),
@@ -79,7 +70,6 @@ export default async function HomePage() {
       <CarbonDataSection
         data={carbonData}
         plan={carbonPlan(targets)}
-        local={localOutlook}
         direct={chungnamDirectLatest(directIndirect)}
         directUnit={directIndirect.unit}
         links={CARBON_LINKS.filter((link) => isVisible(navigation, link.href))}
