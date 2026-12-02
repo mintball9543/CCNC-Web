@@ -45,7 +45,8 @@ export async function SectionLayout({
           <Suspense fallback={<Skeleton className="mb-8 h-20" />}>
             <PageHeading sectionHref={section.href} />
           </Suspense>
-          {children}
+          {/* 본문의 섹션·도표 카드는 스크롤해 화면에 들어올 때 떠오르며 나타난다 (components/motion/scroll-reveal) */}
+          <div data-reveal-scope>{children}</div>
         </div>
       </Container>
     </>

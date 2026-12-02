@@ -48,9 +48,12 @@ export function QuickLinks({ navigation }: { navigation: NavSection[] }) {
                 <li key={href}>
                   <Link
                     href={href}
-                    className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition hover:border-primary hover:shadow-md"
+                    className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition duration-300 hover:border-primary hover:shadow-lg motion-safe:hover:-translate-y-1"
                   >
-                    <Icon className="size-8 text-primary" aria-hidden />
+                    <Icon
+                      className="size-8 text-primary transition duration-300 motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-6"
+                      aria-hidden
+                    />
                     <span className="mt-4 flex items-center gap-1 text-lg font-semibold">
                       {title}
                       <ArrowUpRight
@@ -81,9 +84,12 @@ export function QuickLinks({ navigation }: { navigation: NavSection[] }) {
                 <li key={href}>
                   <Link
                     href={href}
-                    className="flex items-center gap-4 rounded-2xl bg-primary-soft px-5 py-4 font-medium transition hover:bg-primary hover:text-primary-foreground"
+                    className="group flex items-center gap-4 rounded-2xl bg-primary-soft px-5 py-4 font-medium transition duration-300 hover:bg-primary hover:text-primary-foreground motion-safe:hover:translate-x-1"
                   >
-                    <Icon className="size-6 shrink-0" aria-hidden />
+                    <Icon
+                      className="size-6 shrink-0 transition duration-300 motion-safe:group-hover:scale-110"
+                      aria-hidden
+                    />
                     {title}
                   </Link>
                 </li>

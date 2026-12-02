@@ -1,5 +1,7 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight, Leaf } from "lucide-react";
+import { CountUp } from "@/components/motion/count-up";
 import { Container } from "@/components/ui/container";
 import type { StaticChart } from "@/lib/content/carbon-info";
 import { type CarbonPlan, chungnamPathway, chungnamSectorShares } from "@/lib/content/home-carbon";
@@ -70,9 +72,10 @@ export function CarbonDataSection({
 
         {figures.length > 0 && (
           <dl className={cn("mt-8 grid gap-4 sm:grid-cols-2", FIGURE_COLS[figures.length])}>
-            {figures.map((f) => (
+            {figures.map((f, i) => (
               <KeyFigure
                 key={f.key}
+                index={i}
                 label={f.label}
                 value={f.value}
                 unit={f.unit}
@@ -127,7 +130,10 @@ function KeyFigure({
   unit,
   note,
   accent = false,
+  index,
 }: {
+  /** 순서 — 상자가 차례로 나타나도록 */
+  index: number;
   label: string;
   value: string;
   unit: string;
@@ -137,6 +143,8 @@ function KeyFigure({
 }) {
   return (
     <div
+      data-reveal
+      style={{ "--reveal-delay": `${index * 90}ms` } as CSSProperties}
       className={cn(
         "rounded-2xl border p-5",
         accent ? "border-primary bg-primary-soft" : "border-border bg-card",
@@ -144,9 +152,17 @@ function KeyFigure({
     >
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="mt-1">
-        <span className={cn("text-3xl font-bold tabular-nums", accent && "text-primary")}>
-          {value}
-        </span>
+        {/* 연도(예: 2045년)는 0부터 세면 어색하므로 그대로 둔다 */}
+        {unit === "년" ? (
+          <span className={cn("text-3xl font-bold tabular-nums", accent && "text-primary")}>
+            {value}
+          </span>
+        ) : (
+          <CountUp
+            value={value}
+            className={cn("text-3xl font-bold tabular-nums", accent && "text-primary")}
+          />
+        )}
         <span className="ml-1 text-sm font-semibold">{unit}</span>
       </dd>
       {note && <dd className="mt-1 text-xs text-muted-foreground">{note}</dd>}
@@ -175,9 +191,16 @@ function PathwayCard({
   const barHeight = (v: number) => `${Math.max(((v - floor) / (max - floor || 1)) * 100, 2)}%`;
   const baseValue = pathway.find((p) => p.kind === "actual" && p.year === plan.baseYear)?.value;
   const firstPlanIdx = pathway.findIndex((p) => p.kind !== "actual");
+  // 등장 순서: 실적 막대가 왼쪽부터 차례로 자라고, 목표·탄소중립은 그 뒤에 하나씩 나타난다
+  const actualCount = firstPlanIdx < 0 ? pathway.length : firstPlanIdx;
+  const delayOf = (i: number) =>
+    i < actualCount ? 250 + i * 90 : 250 + actualCount * 90 + 300 + (i - actualCount) * 350;
 
   return (
-    <figure className="rounded-2xl border border-border bg-card p-5 sm:p-6 lg:col-span-3">
+    <figure
+      data-reveal
+      className="rounded-2xl border border-border bg-card p-5 sm:p-6 lg:col-span-3"
+    >
       <figcaption>
         <h3 className="text-lg font-bold">{plan.netZeroYear} 탄소중립까지의 감축 경로</h3>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -216,6 +239,11 @@ function PathwayCard({
               : p.kind === "target"
                 ? `${p.year}년 목표 ${fmt(p.value)} ${unit} (${plan.baseYear}년 대비 ${p.rate}% 감축)`
                 : `${p.year}년 목표 순배출량 0 (탄소중립)`;
+          const delay = { "--reveal-delay": `${delayOf(i)}ms` } as CSSProperties;
+          // 막대 위 값은 막대가 거의 다 자란 뒤 나타난다
+          const labelDelay = {
+            "--reveal-delay": `${delayOf(i) + (p.kind === "actual" ? 450 : 0)}ms`,
+          } as CSSProperties;
           return (
             <li
               key={p.year}
@@ -230,21 +258,25 @@ function PathwayCard({
                 aria-hidden
               >
                 {p.kind === "target" && (
-                  <span className="mb-1 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold whitespace-nowrap text-primary-foreground sm:text-[11px]">
+                  <span
+                    style={delay}
+                    className="reveal-fade mb-1 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold whitespace-nowrap text-primary-foreground sm:text-[11px]"
+                  >
                     −{p.rate}%
                   </span>
                 )}
                 {p.kind === "netZero" ? (
-                  <>
+                  <span style={delay} className="reveal-fade flex w-full flex-col items-center">
                     <Leaf className="mb-1 size-5 text-primary" />
                     <span className="text-xs font-bold text-primary sm:text-sm">0</span>
                     <span className="mt-1 h-1 w-full max-w-10 rounded-full bg-primary" />
-                  </>
+                  </span>
                 ) : (
                   <>
                     <span
+                      style={labelDelay}
                       className={cn(
-                        "mb-1 text-[11px] font-semibold tabular-nums sm:text-xs",
+                        "reveal-fade mb-1 text-[11px] font-semibold tabular-nums sm:text-xs",
                         p.kind === "target" && "text-primary",
                       )}
                     >
@@ -252,12 +284,12 @@ function PathwayCard({
                     </span>
                     <span
                       className={cn(
-                        "w-full max-w-10 rounded-t-md",
+                        "reveal-grow-y w-full max-w-10 rounded-t-md",
                         p.kind === "actual"
                           ? cn("bg-[var(--series-2)]", !isBase && "opacity-60")
                           : "border-2 border-b-0 border-dashed border-primary bg-primary-soft",
                       )}
-                      style={{ height: barHeight(p.value) }}
+                      style={{ ...delay, height: barHeight(p.value) }}
                     />
                   </>
                 )}
@@ -335,7 +367,10 @@ function SectorCard({
   source: string;
 }) {
   return (
-    <figure className="flex flex-col rounded-2xl border border-border bg-card p-5 sm:p-6 lg:col-span-2">
+    <figure
+      data-reveal
+      className="flex flex-col rounded-2xl border border-border bg-card p-5 sm:p-6 lg:col-span-2"
+    >
       <figcaption>
         <h3 className="text-lg font-bold">부문별 배출 비중 ({year}년)</h3>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -344,7 +379,7 @@ function SectorCard({
       </figcaption>
 
       <ul className="mt-5 space-y-4">
-        {sectors.map((s) => (
+        {sectors.map((s, i) => (
           <li key={s.sector}>
             <div className="flex items-baseline justify-between gap-2 text-sm">
               <span className="font-semibold">
@@ -365,10 +400,15 @@ function SectorCard({
             <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden>
               <div
                 className={cn(
-                  "h-full rounded-full",
+                  "reveal-grow-x h-full rounded-full",
                   s.local ? "bg-primary" : "bg-[var(--series-2)]",
                 )}
-                style={{ width: `${Math.max(s.share, 1)}%` }}
+                style={
+                  {
+                    width: `${Math.max(s.share, 1)}%`,
+                    "--reveal-delay": `${250 + i * 90}ms`,
+                  } as CSSProperties
+                }
               />
             </div>
           </li>

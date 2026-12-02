@@ -88,6 +88,7 @@ export function PlanProjectArticle({ project }: { project: PlanProject }) {
   return (
     <article
       id={`project-${project.code}`}
+      data-reveal-auto
       aria-labelledby={headingId}
       className="scroll-mt-24 rounded-2xl border border-border p-5 sm:p-7"
     >
