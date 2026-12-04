@@ -719,7 +719,7 @@ export const LOCAL_CENTERS: {
 }[] = [
   {
     city: "당진시",
-    operator: "세한대학교 산학협력단(2026년부터)",
+    operator: "세한대학교 산학협력단",
     designated: "2023. 6.",
     summary:
       "충남에서 가장 먼저 지정된 기초 센터로, 당진시가 탄소중립 목표를 이루도록 정책 전반을 지원합니다.",
