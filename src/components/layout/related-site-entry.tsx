@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Globe } from "lucide-react";
 import type { RelatedSite } from "@/types";
 
 /** 주소에서 도메인만 (보여 주기용) */
@@ -36,7 +36,8 @@ export function RelatedSiteEntry({
             className="max-h-full max-w-full object-contain"
           />
         ) : (
-          <span className="text-center font-bold text-ci-navy">{site.name}</span>
+          // 로고가 없으면 바로 아래 기관명과 겹치지 않도록 아이콘만 표시
+          <Globe className="size-7 text-ci-slate/60" aria-hidden />
         )}
       </span>
       <span className="flex flex-1 flex-col gap-1.5">
