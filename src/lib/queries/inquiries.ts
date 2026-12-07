@@ -31,7 +31,7 @@ export async function getInquiryAuthorMode(id: number) {
     inquiryRepository.findInquiryAuth(id),
     getOwnerKeyHash(),
   ]);
-  if (!auth) return "none" as const;
+  if (!auth || auth.isHidden) return "none" as const;
   return authorActionMode(
     {
       isPrivate: auth.isPrivate,

@@ -78,3 +78,42 @@ describe("anonymizeInquiriesCreatedBefore", () => {
     expect(summary.maskedAuthor).toBe(ANONYMIZED_AUTHOR);
   });
 });
+
+describe("setInquiriesHidden", () => {
+  it("숨긴 문의는 공개 목록·상세·답변대기 수에서 빠지고 관리자 목록에는 남으며 되돌릴 수 있다", async () => {
+    const id = await repo.insertInquiry({
+      title: "숨길 문의",
+      content: "광고성 글",
+      authorName: "김철수",
+      email: "b@example.com",
+      createdAt: new Date("2020-01-01"),
+    });
+    const pendingBefore = await repo.countPendingInquiries();
+
+    expect(await repo.setInquiriesHidden([id], true)).toEqual([{ id, title: "숨길 문의" }]);
+    // 이미 숨긴 문의는 다시 바뀌지 않는다
+    expect(await repo.setInquiriesHidden([id], true)).toEqual([]);
+
+    const publicIds = (await repo.listInquiries({ pageSize: 100 })).items.map((i) => i.id);
+    expect(publicIds).not.toContain(id);
+    expect(await repo.findPublicInquiry(id)).toBeNull();
+    expect(await repo.countPendingInquiries()).toBe(pendingBefore - 1);
+
+    const admin = await repo.listInquiries({ pageSize: 100, visibility: "all" });
+    expect(admin.items.find((i) => i.id === id)).toMatchObject({ isHidden: true });
+    const hiddenOnly = await repo.listInquiries({ pageSize: 100, visibility: "hidden" });
+    expect(hiddenOnly.items.map((i) => i.id)).toEqual([id]);
+    expect(await repo.findInquiry(id)).toMatchObject({ isHidden: true, title: "숨길 문의" });
+
+    // 숨겨도 보유 기간 경과 개인정보 파기는 그대로 적용된다
+    expect(await repo.anonymizeInquiriesCreatedBefore(new Date("2021-01-01"))).toBe(1);
+    expect(await repo.findInquiry(id)).toMatchObject({
+      isHidden: true,
+      authorName: ANONYMIZED_AUTHOR,
+    });
+
+    await repo.setInquiriesHidden([id], false);
+    expect(await repo.findPublicInquiry(id)).not.toBeNull();
+    expect(await repo.countPendingInquiries()).toBe(pendingBefore);
+  });
+});

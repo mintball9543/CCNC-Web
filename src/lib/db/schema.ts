@@ -98,6 +98,8 @@ export const inquiries = sqliteTable(
     answeredAt: integer("answered_at", { mode: "timestamp" }),
     /** 답변 알림 메일 발송 시각 */
     notifiedAt: integer("notified_at", { mode: "timestamp" }),
+    /** 관리자가 공개 목록·상세에서 숨긴 문의 (삭제하지 않고 관리자 화면에는 그대로 남김) */
+    isHidden: integer("is_hidden", { mode: "boolean" }).notNull().default(false),
     ...timestamps,
   },
   (table) => [
