@@ -15,6 +15,7 @@ import {
   contentTableSchema,
   systemChartSchema,
   heroSlideSchema,
+  centerHistorySchema,
   committeeMemberSchema,
   orgMemberSchema,
   relatedSiteSchema,
@@ -79,6 +80,44 @@ export async function deleteCommitteeMemberAction(id: number): Promise<void> {
   }
   updateTag(cacheTags.org);
   redirect("/admin/committee");
+}
+
+// ── 연혁 ────────────────────────────────────────────────
+const historyLabel = (h: { year: number; month: number | null; text: string }) =>
+  `${h.year}${h.month ? `.${String(h.month).padStart(2, "0")}` : ""} ${h.text}`;
+
+export async function saveCenterHistoryAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await requireAdmin();
+  const raw = formDataToObject(formData);
+  const parsed = centerHistorySchema.safeParse(raw);
+  if (!parsed.success) return validationError(parsed.error, raw);
+  const id = idOf(raw);
+  await settingsRepository.saveCenterHistory(id, parsed.data);
+  await recordAudit({
+    action: id ? "history.update" : "history.create",
+    target: id ? `center_history:${id}` : null,
+    summary: `연혁 ${verb(id)}: ${historyLabel(parsed.data)}`,
+  });
+  updateTag(cacheTags.history);
+  redirect("/admin/history");
+}
+
+export async function deleteCenterHistoryAction(id: number): Promise<void> {
+  await requireAdmin();
+  const item = await settingsRepository.findCenterHistory(id);
+  if (item) {
+    await settingsRepository.deleteCenterHistory(id);
+    await recordAudit({
+      action: "history.delete",
+      target: `center_history:${id}`,
+      summary: `연혁 삭제: ${historyLabel(item)}`,
+    });
+  }
+  updateTag(cacheTags.history);
+  redirect("/admin/history");
 }
 
 export async function deleteOrgMemberAction(id: number): Promise<void> {

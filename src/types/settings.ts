@@ -42,6 +42,17 @@ export interface CommitteeMember {
   updatedAt?: Date;
 }
 
+/** 센터 연혁 항목 */
+export interface CenterHistoryItem {
+  id: number;
+  year: number;
+  /** 1~12, null 이면 연도만 */
+  month: number | null;
+  text: string;
+  isVisible: boolean;
+  updatedAt?: Date;
+}
+
 export interface ChartRow {
   /** 가로축 값 (예: "2024") */
   label: string;

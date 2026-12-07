@@ -2,6 +2,7 @@ import "server-only";
 import { asc, desc, eq, inArray, like } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import {
+  centerHistory,
   chartDatasets,
   committeeMembers,
   heroSlides,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/db/schema";
 import type { HomeKeyFigures } from "@/lib/content/home-key-figures";
 import type {
+  CenterHistoryItem,
   ChartDataset,
   CommitteeMember,
   ContactSettings,
@@ -196,6 +198,34 @@ export async function saveCommitteeMember(
 
 export async function deleteCommitteeMember(id: number): Promise<void> {
   await db.delete(committeeMembers).where(eq(committeeMembers.id, id));
+}
+
+// ── 연혁 ────────────────────────────────────────────────
+/** 오래된 순 (연도 → 월(연도만 쓴 항목이 먼저) → 등록 순) */
+export async function listCenterHistory({ visibleOnly = false } = {}): Promise<
+  CenterHistoryItem[]
+> {
+  return db
+    .select()
+    .from(centerHistory)
+    .where(visibleOnly ? eq(centerHistory.isVisible, true) : undefined)
+    .orderBy(asc(centerHistory.year), asc(centerHistory.month), asc(centerHistory.id));
+}
+
+export async function findCenterHistory(id: number): Promise<CenterHistoryItem | null> {
+  return (await db.query.centerHistory.findFirst({ where: eq(centerHistory.id, id) })) ?? null;
+}
+
+export async function saveCenterHistory(
+  id: number | null,
+  values: Omit<CenterHistoryItem, "id">,
+): Promise<void> {
+  if (id) await db.update(centerHistory).set(values).where(eq(centerHistory.id, id));
+  else await db.insert(centerHistory).values(values);
+}
+
+export async function deleteCenterHistory(id: number): Promise<void> {
+  await db.delete(centerHistory).where(eq(centerHistory.id, id));
 }
 
 // ── 도표 ────────────────────────────────────────────────

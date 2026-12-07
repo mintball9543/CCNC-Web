@@ -187,6 +187,17 @@ export const committeeMembers = sqliteTable("committee_members", {
   ...timestamps,
 });
 
+/** 센터 연혁 (센터소개 > 설립근거·연혁, 관리자 > 연혁). 설립 과정은 코드 고정(center-plan.ts) */
+export const centerHistory = sqliteTable("center_history", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  year: integer("year").notNull(),
+  /** 월 (1~12, 비우면 연도만 표시) */
+  month: integer("month"),
+  text: text("text").notNull(),
+  isVisible: integer("is_visible", { mode: "boolean" }).notNull().default(true),
+  ...timestamps,
+});
+
 /** 관리자가 수치를 입력해 그리는 도표 */
 export const chartDatasets = sqliteTable("chart_datasets", {
   id: integer("id").primaryKey({ autoIncrement: true }),

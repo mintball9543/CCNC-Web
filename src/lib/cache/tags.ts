@@ -15,6 +15,7 @@ export const cacheTags = {
   homeSections: "home-sections",
   homeKeyFigures: "home-key-figures",
   org: "org",
+  history: "history",
   charts: "charts",
   stats: "stats",
   heroSlides: "hero-slides",

@@ -2,7 +2,7 @@
  * 센터장 인사말 (센터소개 > 인사말) — 초안 (2026-11-24, ISSUES.md CONTENT-005)
  *
  * 근거: 비전·기본방향·운영 전략(center-plan.ts CENTER_VISION·PLAN_FIELDS·FIELD_DUTIES),
- *       설립근거·연혁(REGIONAL_CENTER·CENTER_HISTORY), 충남 2045 목표(carbon-info.ts CHUNGNAM_2045·CHUNGNAM_TARGETS_DATA).
+ *       설립근거·설립 과정(REGIONAL_CENTER·CENTER_ESTABLISHMENT), 충남 2045 목표(carbon-info.ts CHUNGNAM_2045·CHUNGNAM_TARGETS_DATA).
  * 도정 슬로건: ‘통(通)하는 충남, 도민과 함께’ (2026-11-24 사용자 확인, 이전 ‘힘쎈 충남’은 쓰지 않는다)
  * 수치·연도를 바꾸면 greeting.test.ts 가 위 자료와 어긋나지 않는지 확인한다.
  *
