@@ -40,6 +40,7 @@ function ContentTableEditorInner({
   const [unit, setUnit] = useState(v?.unit ?? table.unit);
   const [notes, setNotes] = useState(v?.notes ?? table.notes);
   const [source, setSource] = useState(v?.source ?? table.source);
+  const [sourceUrl, setSourceUrl] = useState(v?.sourceUrl ?? table.sourceUrl ?? "");
   const [head, setHead] = useState<string[]>(table.head);
   const [rows, setRows] = useState<ContentTableRow[]>(table.rows);
   const [pasteOpen, setPasteOpen] = useState(false);
@@ -75,7 +76,16 @@ function ContentTableEditorInner({
   };
 
   const cleanRows = rows.filter((r) => r.cells.some((c) => c.trim() !== ""));
-  const preview = toInfoTable({ ...table, caption, unit, notes, source, head, rows: cleanRows });
+  const preview = toInfoTable({
+    ...table,
+    caption,
+    unit,
+    notes,
+    source,
+    sourceUrl: sourceUrl.trim() || null,
+    head,
+    rows: cleanRows,
+  });
 
   return (
     <ActionForm action={action} className="space-y-6">
@@ -266,6 +276,19 @@ function ContentTableEditorInner({
           name="source"
           value={source}
           onChange={(e) => setSource(e.target.value)}
+        />
+      </Field>
+      <Field
+        label="출처 링크"
+        htmlFor="sourceUrl"
+        errors={err("sourceUrl")}
+        hint="공식 원문 페이지 주소 (비우면 링크 없이 글자만)"
+      >
+        <Input
+          id="sourceUrl"
+          name="sourceUrl"
+          value={sourceUrl}
+          onChange={(e) => setSourceUrl(e.target.value)}
         />
       </Field>
 

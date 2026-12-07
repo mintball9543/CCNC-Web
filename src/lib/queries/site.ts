@@ -7,8 +7,8 @@ import { applyMenuVisibility } from "@/lib/config/menu-visibility";
 import { mainNavigation } from "@/lib/config/navigation";
 import { siteConfig } from "@/lib/config/site";
 import { normalizeHomeKeyFigures } from "@/lib/content/home-key-figures";
-import { contentTableDefault } from "@/lib/content/content-tables";
-import { systemChartDefault } from "@/lib/content/system-charts";
+import { contentTableDefault, withDefaultTableSourceUrl } from "@/lib/content/content-tables";
+import { systemChartDefault, withDefaultSourceUrl } from "@/lib/content/system-charts";
 import * as settingsRepository from "@/lib/repositories/settings.repository";
 import type { ContactSettings } from "@/types";
 
@@ -80,7 +80,8 @@ export async function getSystemChart(slug: SystemChartSlug) {
   "use cache";
   cacheLife("days");
   cacheTag(cacheTags.charts);
-  return (await settingsRepository.findChartBySlug(slug)) ?? systemChartDefault(slug);
+  const saved = await settingsRepository.findChartBySlug(slug);
+  return saved ? withDefaultSourceUrl(saved) : systemChartDefault(slug);
 }
 
 /** 홈페이지에 들어간 글자 표 (관리자 > 도표 관리 > 표). 저장한 적이 없으면 처음 값 */
@@ -88,7 +89,8 @@ export async function getContentTable(slug: ContentTableSlug) {
   "use cache";
   cacheLife("days");
   cacheTag(cacheTags.charts);
-  return (await settingsRepository.findContentTable(slug))?.value ?? contentTableDefault(slug);
+  const saved = (await settingsRepository.findContentTable(slug))?.value;
+  return saved ? withDefaultTableSourceUrl(slug, saved) : contentTableDefault(slug);
 }
 
 export async function getVisibleStats() {

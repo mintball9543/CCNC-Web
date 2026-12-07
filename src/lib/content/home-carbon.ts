@@ -18,6 +18,7 @@ export interface CarbonPlan {
   /** 탄소중립(순배출 0) 연도 */
   netZeroYear: string;
   source: string;
+  sourceUrl: string | null;
 }
 
 export function carbonPlan(data: StaticChart): CarbonPlan {
@@ -29,6 +30,7 @@ export function carbonPlan(data: StaticChart): CarbonPlan {
     targets: rows.filter((r) => r.rate > 0 && r.rate < 100),
     netZeroYear: netZero?.year ?? "",
     source: data.source ?? "",
+    sourceUrl: data.sourceUrl ?? null,
   };
 }
 
