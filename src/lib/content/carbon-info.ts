@@ -142,6 +142,8 @@ export const NATURAL_CAUSES = [
         "기온과 이산화탄소 농도는 거의 같은 모양으로 함께 오르내리며, 약 10만 년 주기로 빙하기와 간빙기가 반복되었습니다.",
       ],
       source: "Fabrice Lambert, Wikimedia Commons",
+      // EPICA Dome C 빙하코어 기온·CO₂·먼지 그래프 (CC BY-SA, 공식 기관 자료 아님 — 사용자 요청으로 링크, 2026-12-07)
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:%22EDC_TempCO2Dust%22.svg",
     },
   },
   {

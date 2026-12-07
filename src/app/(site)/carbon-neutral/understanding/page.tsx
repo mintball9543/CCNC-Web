@@ -183,7 +183,8 @@ export default async function Page() {
                       <Bullets items={cause.iceCore.points} />
                     </div>
                     <p className="mt-3 text-xs text-muted-foreground">
-                      자료: {cause.iceCore.source}
+                      자료:{" "}
+                      <SourceLink label={cause.iceCore.source} url={cause.iceCore.sourceUrl} />
                     </p>
                   </div>
                 </>
