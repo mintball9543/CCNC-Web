@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Badge, EmptyState } from "@/components/ui/feedback";
 import { requireAdmin } from "@/lib/auth/guard";
 import * as settingsRepository from "@/lib/repositories/settings.repository";
-import { hasMultipleDepartments } from "@/lib/utils/org-departments";
+import { departmentLabel, hasMultipleDepartments } from "@/lib/utils/org-departments";
 
 export const metadata = { title: "조직도" };
 
@@ -68,7 +68,7 @@ async function Content() {
         <tbody>
           {members.map((m) => (
             <tr key={m.id} className="border-b border-border last:border-0">
-              {showDepartment && <td className="px-4 py-3">{m.department || "-"}</td>}
+              {showDepartment && <td className="px-4 py-3">{departmentLabel(m)}</td>}
               <td className="px-4 py-3">{m.position}</td>
               <td className="px-4 py-3">
                 <Link

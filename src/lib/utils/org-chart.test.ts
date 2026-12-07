@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OrgMember } from "@/types";
-import { buildOrgChart, committeeSizeLabel, dutyLines } from "./org-chart";
+import { buildOrgChart, committeeSizeLabel, contactList, dutyLines } from "./org-chart";
 
 let id = 0;
 const m = (over: Partial<OrgMember>): OrgMember => ({
@@ -9,6 +9,7 @@ const m = (over: Partial<OrgMember>): OrgMember => ({
   position: "연구원",
   name: "홍길동",
   duties: "",
+  extraRoles: [],
   phone: null,
   email: null,
   kind: "staff",
@@ -66,5 +67,42 @@ describe("committeeSizeLabel", () => {
     expect(committeeSizeLabel(9)).toBe("센터장 외 8인 구성");
     expect(committeeSizeLabel(1)).toBe("1인 구성");
     expect(committeeSizeLabel(0)).toBeNull();
+  });
+});
+
+describe("함께 맡은 소속", () => {
+  it("직속 사무국장이 정책연구도 맡으면 두 칸에 나오고 업무는 소속별로 갈린다", () => {
+    const chart = buildOrgChart([
+      m({
+        name: "사무국장",
+        duties: "네트워킹",
+        extraRoles: [{ department: "정책연구", duties: "기본계획 이행점검" }],
+      }),
+      m({ name: "A", department: "정보관리" }),
+    ]);
+    expect(chart.direct.map((x) => [x.name, x.duties])).toEqual([["사무국장", "네트워킹"]]);
+    expect(chart.teams.map((t) => t.name)).toEqual(["정책연구", "정보관리"]);
+    expect(chart.teams[0].members.map((x) => [x.name, x.duties])).toEqual([
+      ["사무국장", "기본계획 이행점검"],
+    ]);
+  });
+
+  it("같은 소속을 두 번 넣어도 한 번만 나온다", () => {
+    const chart = buildOrgChart([
+      m({ department: "정책연구", extraRoles: [{ department: " 정책연구 ", duties: "" }] }),
+    ]);
+    expect(chart.teams[0].members).toHaveLength(1);
+  });
+});
+
+describe("contactList", () => {
+  it("연락처 없는 사람은 빼고 같은 사람은 한 번만 남긴다", () => {
+    const list = contactList([
+      m({ name: "공상현", phone: "041-1", email: "a@cni.re.kr" }),
+      m({ name: "공상현", phone: "041-1", email: "A@cni.re.kr", department: "정책연구" }),
+      m({ name: "채용 예정" }),
+      m({ name: "정예은", phone: "041-2" }),
+    ]);
+    expect(list.map((x) => x.name)).toEqual(["공상현", "정예은"]);
   });
 });

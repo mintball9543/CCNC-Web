@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { inquirySchema } from "./inquiry.schema";
 import { popupSchema } from "./popup.schema";
 import { postSchema } from "./post.schema";
+import { orgMemberSchema } from "./settings.schema";
 
 const basePopup = {
   title: "팝업",
@@ -80,5 +81,25 @@ describe("inquirySchema", () => {
 
   it("허니팟 필드에 값이 있으면 거부", () => {
     expect(inquirySchema.safeParse({ ...base, website: "http://spam" }).success).toBe(false);
+  });
+});
+
+describe("orgMemberSchema 함께 맡은 소속", () => {
+  const base = { position: "사무국장", name: "공상현" };
+
+  it("값이 없으면 빈 목록, 빈 줄은 버린다", () => {
+    expect(orgMemberSchema.parse(base).extraRoles).toEqual([]);
+    const parsed = orgMemberSchema.parse({
+      ...base,
+      extraRoles: JSON.stringify([
+        { department: " 정책연구 ", duties: "이행점검" },
+        { department: "", duties: "" },
+      ]),
+    });
+    expect(parsed.extraRoles).toEqual([{ department: "정책연구", duties: "이행점검" }]);
+  });
+
+  it("JSON 이 깨지면 오류", () => {
+    expect(orgMemberSchema.safeParse({ ...base, extraRoles: "{" }).success).toBe(false);
   });
 });
