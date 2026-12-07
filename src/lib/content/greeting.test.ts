@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CHUNGNAM_TARGETS_DATA } from "./carbon-info";
-import { CENTER_HISTORY, CENTER_VISION } from "./center-plan";
+import { CENTER_ESTABLISHMENT, CENTER_VISION } from "./center-plan";
 import { GREETING } from "./greeting";
 
 const text = [
@@ -27,13 +27,15 @@ describe("센터장 인사말", () => {
     expect(text).not.toContain("힘쎈");
   });
 
-  it("지정·개소 시기가 연혁과 같다", () => {
+  it("지정·개소 시기가 설립 과정과 같다", () => {
     expect(
-      CENTER_HISTORY.some((h) => h.date === "2026. 07." && h.text.includes("충남연구원 지정")),
+      CENTER_ESTABLISHMENT.some(
+        (h) => h.date === "2026. 07." && h.text.includes("충남연구원 지정"),
+      ),
     ).toBe(true);
-    expect(CENTER_HISTORY.some((h) => h.date === "2026. 11." && h.text.includes("개소식"))).toBe(
-      true,
-    );
+    expect(
+      CENTER_ESTABLISHMENT.some((h) => h.date === "2026. 11." && h.text.includes("개소식")),
+    ).toBe(true);
     expect(text).toContain("2026년 7월 충남연구원이 지정되어, 같은 해 11월 문을 열었습니다");
   });
 });

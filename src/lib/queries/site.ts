@@ -64,6 +64,14 @@ export async function getCommitteeMembers() {
   return settingsRepository.listCommitteeMembers({ visibleOnly: true });
 }
 
+/** 센터 연혁 (관리자 > 연혁). 비어 있으면 공개 화면에서 연혁 영역을 숨긴다 */
+export async function getCenterHistory() {
+  "use cache";
+  cacheLife("days");
+  cacheTag(cacheTags.history);
+  return settingsRepository.listCenterHistory({ visibleOnly: true });
+}
+
 /**
  * 페이지 코드가 직접 쓰는 도표·자료 (관리자 > 도표 관리 '홈페이지에 고정된 도표·자료').
  * 아직 DB 에 없으면 처음 값(기존 화면과 같은 값)을 쓴다.

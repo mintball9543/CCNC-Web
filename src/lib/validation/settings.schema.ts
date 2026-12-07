@@ -85,6 +85,26 @@ export const committeeMemberSchema = z.object({
   sortOrder: order,
 });
 
+/** 센터 연혁 항목 */
+export const centerHistorySchema = z.object({
+  year: z.coerce
+    .number({ message: "연도를 숫자로 입력하세요." })
+    .int("연도를 숫자로 입력하세요.")
+    .min(2000, "2000~2100 사이 연도를 입력하세요.")
+    .max(2100, "2000~2100 사이 연도를 입력하세요."),
+  month: z
+    .string()
+    .trim()
+    .nullish()
+    .transform((v) => (v ? Number(v) : null))
+    .refine(
+      (v) => v === null || (Number.isInteger(v) && v >= 1 && v <= 12),
+      "월은 1~12로 입력하세요.",
+    ),
+  text: z.string().trim().min(1, "내용을 입력하세요.").max(200, "200자 이내로 입력하세요."),
+  isVisible: checkbox,
+});
+
 const chartRows = z
   .array(
     z.object({

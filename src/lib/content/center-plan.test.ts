@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { mainNavigation } from "@/lib/config/navigation";
 import {
-  CENTER_HISTORY,
+  CENTER_ESTABLISHMENT,
   COMMITTEE,
   FIELD_DUTIES,
   PLAN_FIELDS,
@@ -45,8 +45,8 @@ describe("2026년 사업", () => {
     for (const f of PLAN_FIELDS) expect(FIELD_DUTIES[f.key].length).toBeGreaterThan(0);
   });
 
-  it("연혁 7건, 운영위원회 역할 3개", () => {
-    expect(CENTER_HISTORY).toHaveLength(7);
+  it("설립 과정 7건, 운영위원회 역할 3개", () => {
+    expect(CENTER_ESTABLISHMENT).toHaveLength(7);
     expect(COMMITTEE.roles).toHaveLength(3);
   });
 
