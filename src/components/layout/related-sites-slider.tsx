@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
@@ -10,13 +11,20 @@ import { RelatedSiteCard } from "./related-site-card";
 const INTERVAL_MS = 3500;
 
 /**
- * 관련 사이트 한 줄 슬라이더.
+ * 관련 사이트 한 줄 슬라이더. 제목은 센터소개 > 관련 사이트 페이지로 가는 링크.
  * 한 줄에 다 들어가면 그대로 두고, 넘치면 한 칸씩 자동으로 넘어가며(끝에서 처음으로)
  * 이전·다음 버튼이나 손가락으로 밀어 넘겨볼 수 있다.
  * 마우스를 올리거나 키보드로 들어오면, 또는 직접 넘긴 직후에는 자동 넘김을 잠시 멈춘다.
  * 정지 버튼으로 끌 수 있고 '동작 줄이기' 설정 시에는 자동으로 넘기지 않는다.
  */
-export function RelatedSitesSlider({ sites }: { sites: RelatedSite[] }) {
+export function RelatedSitesSlider({
+  sites,
+  pageHref,
+}: {
+  sites: RelatedSite[];
+  /** 제목을 누르면 가는 '관련 사이트' 페이지 (메뉴에서 숨겼으면 없음) */
+  pageHref?: string;
+}) {
   const trackRef = useRef<HTMLUListElement>(null);
   const lastTouchedAt = useRef(0);
   const [overflowing, setOverflowing] = useState(false);
@@ -72,7 +80,20 @@ export function RelatedSitesSlider({ sites }: { sites: RelatedSite[] }) {
     <section aria-labelledby="related-sites-heading">
       <div className="mb-6 flex items-center justify-between gap-4">
         <h2 id="related-sites-heading" className="text-2xl font-bold">
-          관련 사이트
+          {pageHref ? (
+            <Link
+              href={pageHref}
+              className="group inline-flex items-center gap-1 transition hover:text-primary"
+            >
+              관련 사이트
+              <ChevronRight
+                className="size-6 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary"
+                aria-hidden
+              />
+            </Link>
+          ) : (
+            "관련 사이트"
+          )}
         </h2>
         {overflowing && (
           <div className="flex items-center gap-1.5">

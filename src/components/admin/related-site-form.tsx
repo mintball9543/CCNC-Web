@@ -4,9 +4,10 @@ import { useActionState, useState, type ComponentProps } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Alert } from "@/components/ui/feedback";
-import { Checkbox, Field, Input } from "@/components/ui/form";
+import { Checkbox, Field, Input, Textarea } from "@/components/ui/form";
 import { Fresh } from "@/components/ui/fresh";
 import { RelatedSiteCard } from "@/components/layout/related-site-card";
+import { RelatedSiteEntry } from "@/components/layout/related-site-entry";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { saveRelatedSiteAction } from "@/lib/actions/content.actions";
 import { initialActionState, type RelatedSite } from "@/types";
@@ -17,6 +18,7 @@ function RelatedSiteFormInner({ site }: { site?: RelatedSite }) {
   const [logoUrl, setLogoUrl] = useState(site?.logoUrl ?? "");
   const [name, setName] = useState(site?.name ?? "");
   const [url, setUrl] = useState(site?.url ?? "");
+  const [description, setDescription] = useState(site?.description ?? "");
   const err = (k: string) => state.fieldErrors?.[k];
 
   return (
@@ -57,6 +59,22 @@ function RelatedSiteFormInner({ site }: { site?: RelatedSite }) {
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             required
+          />
+        </Field>
+
+        <Field
+          label="소개 (선택)"
+          htmlFor="description"
+          errors={err("description")}
+          hint="센터소개 > 관련 사이트 페이지에서 기관명 아래에 표시됩니다. 비우면 표시하지 않습니다. (200자 이내)"
+        >
+          <Textarea
+            id="description"
+            name="description"
+            rows={3}
+            maxLength={200}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
           />
         </Field>
 
@@ -108,7 +126,7 @@ function RelatedSiteFormInner({ site }: { site?: RelatedSite }) {
           <Checkbox
             name="isVisible"
             defaultChecked={site?.isVisible ?? true}
-            label="메인 화면에 표시"
+            label="홈페이지에 표시"
             className="h-10"
           />
         </div>
@@ -121,7 +139,7 @@ function RelatedSiteFormInner({ site }: { site?: RelatedSite }) {
         </div>
       </div>
 
-      <aside className="xl:sticky xl:top-6 xl:self-start" aria-label="미리보기">
+      <aside className="space-y-4 xl:sticky xl:top-6 xl:self-start" aria-label="미리보기">
         <div className="rounded-xl border border-border bg-muted/40 p-5">
           <p className="text-sm font-semibold">메인 화면 미리보기</p>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -130,6 +148,22 @@ function RelatedSiteFormInner({ site }: { site?: RelatedSite }) {
           </p>
           <div className="mt-4 max-w-60">
             <RelatedSiteCard name={name || "기관명"} url={url} logoUrl={logoUrl || null} />
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-muted/40 p-5">
+          <p className="text-sm font-semibold">관련 사이트 페이지 미리보기</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            센터소개 &gt; 관련 사이트 페이지에는 소개와 함께 이렇게 표시됩니다.
+          </p>
+          <div className="mt-4 max-w-80">
+            <RelatedSiteEntry
+              site={{
+                name: name || "기관명",
+                url,
+                logoUrl: logoUrl || null,
+                description: description.trim() || null,
+              }}
+            />
           </div>
         </div>
       </aside>

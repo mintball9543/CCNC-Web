@@ -34,6 +34,9 @@ const CARBON_LINKS = [
   { href: "/carbon-neutral/sector-targets", label: "부문별 감축목표" },
 ];
 
+/** 맨 아래 '관련 사이트' 제목이 가리키는 페이지 */
+const RELATED_SITES_HREF = "/about/related-sites";
+
 /**
  * 메인 — 모든 영역은 관리자 설정(메뉴 노출·사진·실적·도표)에 따라 구성되고,
  * 메인 비주얼 아래 영역의 순서는 관리자 > 메인 화면 순서에서 정한다.
@@ -91,7 +94,10 @@ export default async function HomePage() {
     ),
     relatedSites: relatedSites.length > 0 && (
       <Container className="py-12">
-        <RelatedSites sites={relatedSites} />
+        <RelatedSites
+          sites={relatedSites}
+          pageHref={isVisible(navigation, RELATED_SITES_HREF) ? RELATED_SITES_HREF : undefined}
+        />
       </Container>
     ),
   };

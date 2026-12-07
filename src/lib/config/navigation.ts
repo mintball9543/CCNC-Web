@@ -20,6 +20,7 @@ export const mainNavigation: NavSection[] = [
       { title: "CI 소개", href: "/about/ci" },
       { title: "조직·업무", href: "/about/organization" },
       { title: "오시는 길", href: "/about/location" },
+      { title: "관련 사이트", href: "/about/related-sites" },
     ],
   },
   {

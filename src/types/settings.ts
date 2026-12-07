@@ -122,6 +122,8 @@ export interface RelatedSite {
   name: string;
   url: string;
   logoUrl: string | null;
+  /** 한두 줄 소개 (선택) */
+  description: string | null;
   isVisible: boolean;
   sortOrder: number;
   updatedAt?: Date;

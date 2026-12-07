@@ -6,7 +6,7 @@ import { siteConfig } from "@/lib/config/site";
 import { getContactSettings } from "@/lib/queries/site";
 import { CopyrightYear } from "./copyright-year";
 
-/** 하단 — 주소·연락처는 관리자 화면에서 수정 (관련 사이트는 메인 화면에만 표시) */
+/** 하단 — 주소·연락처는 관리자 화면에서 수정 (관련 사이트는 메인 화면과 센터소개 > 관련 사이트에 표시) */
 export async function SiteFooter() {
   const contact = await getContactSettings();
   const addressLine = contact.address
