@@ -462,13 +462,16 @@ export const NATIONAL_GHG_TARGETS = {
         "대한민국 정책브리핑, 탄소중립위 2035년까지 '온실가스 53~61% 감축안' 의결 (2025. 11. 10.)",
       url: "https://www.korea.kr/news/policyNewsView.do?newsId=148954505",
     },
+    // 뉴스 기사 2건을 정부 보도자료로 교체 (2026-12-07 원문 확인: 부문별 감축률 표, 2040·2045 범위·시한)
     {
-      label: "뉴시스, 2035년 온실가스 감축 목표 '53~61%' 확정 — 부문별 감축률 (2025. 11. 10.)",
-      url: "https://www.newsis.com/view/NISX20251110_0003397350",
+      label:
+        "기후에너지환경부 보도자료, 2035 국가 온실가스 감축목표 및 제4기 배출권거래제 할당계획, 국무회의서 확정 (2025. 11. 11.)",
+      url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156727601",
     },
     {
-      label: "아주경제, '2035년 NDC 53~61%' 탄소중립기본법 개정안 국회 통과 (2026. 8. 26.)",
-      url: "https://www.ajunews.com/view/20260826160058862",
+      label:
+        "기후에너지환경부 보도자료, 기후위기 대응을 위한 탄소중립기본법 개정안, 기후적응법 제정안 국회 통과 (2026. 8. 26.)",
+      url: "https://www.mcee.go.kr/home/web/board/read.do?menuId=10598&boardId=1886480&boardMasterId=939",
     },
   ],
 } as const;
