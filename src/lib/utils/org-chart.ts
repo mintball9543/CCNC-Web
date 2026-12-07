@@ -1,4 +1,4 @@
-import type { OrgMember } from "@/types";
+import type { OrgMember, OrgRole } from "@/types";
 
 export interface OrgTeam {
   /** 팀 이름 (구성원의 소속) */
@@ -17,10 +17,29 @@ export interface OrgChart {
   support: OrgMember[];
 }
 
+/** 구성원의 모든 소속(주 소속 + 함께 맡은 소속) — 같은 소속은 한 번만 */
+export function rolesOf(
+  member: Pick<OrgMember, "department" | "duties" | "extraRoles">,
+): OrgRole[] {
+  const seen = new Set<string>();
+  const roles: OrgRole[] = [];
+  for (const role of [
+    { department: member.department, duties: member.duties },
+    ...(member.extraRoles ?? []),
+  ]) {
+    const department = role.department.trim();
+    if (seen.has(department)) continue;
+    seen.add(department);
+    roles.push({ department, duties: role.duties });
+  }
+  return roles;
+}
+
 /**
  * 조직도 구성원을 그림의 칸으로 나눈다.
  * - 구분이 '공동 연구(지원)'이면 왼쪽 지원 상자
  * - 센터 직원 중 '최상단' 표시 → 센터장 줄, 소속이 비어 있으면 직속, 소속이 있으면 팀
+ * - 함께 맡은 소속이 있으면 그 칸에도 나온다 (담당 업무는 그 소속의 것으로)
  * 입력은 정렬된 목록(최상단 → 정렬 순서 → 등록 순)이라고 가정한다.
  */
 export function buildOrgChart(members: OrgMember[]): OrgChart {
@@ -29,22 +48,42 @@ export function buildOrgChart(members: OrgMember[]): OrgChart {
   for (const m of members) {
     if (m.kind === "support") {
       chart.support.push(m);
-    } else if (m.isHead) {
+      continue;
+    }
+    if (m.isHead) {
       chart.heads.push(m);
-    } else if (!m.department.trim()) {
-      chart.direct.push(m);
-    } else {
-      const name = m.department.trim();
-      let team = teamIndex.get(name);
+      continue;
+    }
+    for (const role of rolesOf(m)) {
+      const entry = { ...m, department: role.department, duties: role.duties };
+      if (!role.department) {
+        chart.direct.push(entry);
+        continue;
+      }
+      let team = teamIndex.get(role.department);
       if (!team) {
-        team = { name, members: [] };
-        teamIndex.set(name, team);
+        team = { name: role.department, members: [] };
+        teamIndex.set(role.department, team);
         chart.teams.push(team);
       }
-      team.members.push(m);
+      team.members.push(entry);
     }
   }
   return chart;
+}
+
+/** 담당자 연락처 목록 — 연락처가 있는 사람만, 같은 사람(이름·연락처가 같음)은 한 번만 */
+export function contactList(members: OrgMember[]): OrgMember[] {
+  const seen = new Set<string>();
+  return members.filter((m) => {
+    if (!m.phone && !m.email) return false;
+    const key = [m.name.trim(), m.phone?.trim() ?? "", m.email?.trim().toLowerCase() ?? ""].join(
+      "|",
+    );
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 /** 담당 업무(여러 줄 입력)를 항목으로 나눈다 */

@@ -41,7 +41,7 @@ export async function saveOrgMemberAction(
   await recordAudit({
     action: id ? "org.update" : "org.create",
     target: id ? `org_members:${id}` : null,
-    summary: `조직도 구성원 ${verb(id)}: ${[parsed.data.department, parsed.data.position, parsed.data.name].filter(Boolean).join(" ")}`,
+    summary: `조직도 구성원 ${verb(id)}: ${[[parsed.data.department, ...parsed.data.extraRoles.map((r) => r.department)].filter(Boolean).join("·"), parsed.data.position, parsed.data.name].filter(Boolean).join(" ")}`,
   });
   updateTag(cacheTags.org);
   redirect("/admin/organization");

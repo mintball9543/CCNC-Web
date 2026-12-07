@@ -4,6 +4,7 @@ import { OrgChartView } from "@/components/content/org-chart";
 import { CenterWorkAreas } from "@/components/content/plan-project";
 import { getCommitteeMembers, getOrgMembers } from "@/lib/queries/site";
 import { navMetadata } from "@/lib/seo";
+import { contactList } from "@/lib/utils/org-chart";
 
 export const metadata = navMetadata("/about/organization");
 
@@ -15,7 +16,7 @@ export const metadata = navMetadata("/about/organization");
 export default async function Page() {
   const [members, committee] = await Promise.all([getOrgMembers(), getCommitteeMembers()]);
 
-  const withContact = members.filter((m) => m.phone || m.email);
+  const withContact = contactList(members);
 
   return (
     <div className="space-y-14">
