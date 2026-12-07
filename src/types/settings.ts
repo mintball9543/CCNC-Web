@@ -15,12 +15,23 @@ export interface ContactSettings {
   parking: string;
 }
 
+/** 조직도의 소속 하나와 그 소속에서 맡은 업무 */
+export interface OrgRole {
+  /** 팀 이름 — 비어 있으면 센터장 직속 */
+  department: string;
+  duties: string;
+}
+
 export interface OrgMember {
   id: number;
+  /** 주 소속 (비어 있으면 직속) */
   department: string;
   position: string;
   name: string;
+  /** 주 소속에서 맡은 업무 */
   duties: string;
+  /** 함께 맡은 다른 소속·업무 (예: 사무국장이 정책연구 업무도 맡음). 연락처에는 한 번만 나온다 */
+  extraRoles: OrgRole[];
   phone: string | null;
   email: string | null;
   /** staff = 센터 직원, support = 공동 연구(지원) 겸직 인력 */

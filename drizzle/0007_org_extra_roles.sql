@@ -1,0 +1,1 @@
+ALTER TABLE `org_members` ADD `extra_roles` text DEFAULT '[]' NOT NULL;
