@@ -659,9 +659,9 @@ export const CHUNGNAM_PLAN_PROGRESS = {
       url: "https://www.chungnam.go.kr/cnportal/cnapcPressList/cnapcPress/view.do?nttId=2156035&menuNo=500498&pageIndex=1",
     },
     {
-      label:
-        "매일일보, 충남도 '2026년 탄소중립·녹색성장 기본계획 추진상황 보고회' 개최 (2026. 4. 20.)",
-      url: "https://www.m-i.kr/news/articleView.html?idxno=1365868",
+      // 사용자가 찾은 도 보도자료로 교체 (2026-12-07, 기존 매일일보 기사)
+      label: "충청남도 보도자료, 2026년 탄소중립·녹색성장 기본계획 추진상황 보고회 (2026. 4.)",
+      url: "https://www.chungnam.go.kr/cnportal/cnapcPressList/cnapcPress/view.do?nttId=2175882&menuNo=500498",
     },
   ],
   table: {
