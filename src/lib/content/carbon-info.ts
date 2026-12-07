@@ -74,11 +74,14 @@ export const CARBON_NEUTRAL_DEFINITION = {
     },
     future: {
       label: "미래(탄소중립)",
-      emission: "배출량 감소",
-      absorption: "흡수량 증가",
+      emission: "온실가스 배출",
+      absorption: "온실가스 흡수",
       result: "배출량 = 흡수량 → 대기 중 이산화탄소 증가량 0",
     },
     source: `탄소중립 학습 자료집, ${NATIONAL_COMMITTEE}`,
+    /** 위원회 누리집에 올라온 자료집 1장(탄소중립의 배경 및 개념) 원문, 그림 1-2 */
+    sourceUrl:
+      "https://www.pcccr.go.kr/storage/board/base/2021/09/10/BOARD_ATTACH_1631254038072.pdf",
   },
 } as const;
 

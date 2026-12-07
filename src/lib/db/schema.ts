@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import type { ChartRow, ContactSettings, ContentTable } from "@/types";
+import type { ChartRow, ContactSettings, ContentTable, OrgRole } from "@/types";
 import type { HomeKeyFigures } from "@/lib/content/home-key-figures";
 
 /**
@@ -159,6 +159,11 @@ export const orgMembers = sqliteTable("org_members", {
   duties: text("duties").notNull().default(""),
   phone: text("phone"),
   email: text("email"),
+  /** 함께 맡은 다른 소속·업무 — 한 사람이 여러 팀에 나오지만 연락처에는 한 번만 */
+  extraRoles: text("extra_roles", { mode: "json" })
+    .$type<OrgRole[]>()
+    .notNull()
+    .default(sql`'[]'`),
   /**
    * 조직도 구분: staff = 센터 직원(센터장·직속·팀),
    * support = 공동 연구(지원) — 연구원 겸직 인력 (조직도 왼쪽 상자)

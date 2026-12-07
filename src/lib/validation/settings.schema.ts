@@ -21,12 +21,44 @@ export const contactSchema = z.object({
   parking: text(1000),
 });
 
+const jsonField = <T extends z.ZodType>(schema: T, message: string) =>
+  z.string().transform((value, ctx) => {
+    try {
+      const parsed = schema.safeParse(JSON.parse(value));
+      if (parsed.success) return parsed.data as z.infer<T>;
+    } catch {
+      /* fallthrough */
+    }
+    ctx.addIssue({ code: "custom", message });
+    return z.NEVER;
+  });
+
+/** 함께 맡은 소속·업무 (관리자 화면에서 JSON 으로 넘어온다) — 빈 줄은 버린다 */
+const extraRoles = z
+  .string()
+  .default("[]")
+  .pipe(
+    jsonField(
+      z
+        .array(
+          z.object({
+            department: z.string().trim().max(50, "소속은 50자 이내로 입력하세요."),
+            duties: z.string().trim().max(500, "담당 업무는 500자 이내로 입력하세요."),
+          }),
+        )
+        .max(5, "함께 맡은 소속은 5개까지 넣을 수 있습니다."),
+      "함께 맡은 소속을 확인해 주세요.",
+    ),
+  )
+  .transform((roles) => roles.filter((r) => r.department || r.duties));
+
 /** 조직도 구성원 */
 export const orgMemberSchema = z.object({
   department: text(50),
   position: z.string().trim().min(1, "직위를 입력하세요.").max(50),
   name: z.string().trim().min(1, "이름을 입력하세요.").max(30),
   duties: text(500),
+  extraRoles,
   phone: optionalText(30),
   email: z
     .string()
@@ -72,18 +104,6 @@ export const centerHistorySchema = z.object({
   text: z.string().trim().min(1, "내용을 입력하세요.").max(200, "200자 이내로 입력하세요."),
   isVisible: checkbox,
 });
-
-const jsonField = <T extends z.ZodType>(schema: T, message: string) =>
-  z.string().transform((value, ctx) => {
-    try {
-      const parsed = schema.safeParse(JSON.parse(value));
-      if (parsed.success) return parsed.data as z.infer<T>;
-    } catch {
-      /* fallthrough */
-    }
-    ctx.addIssue({ code: "custom", message });
-    return z.NEVER;
-  });
 
 const chartRows = z
   .array(

@@ -1,4 +1,3 @@
-import { ArrowDown, ArrowUp } from "lucide-react";
 import type { ReactNode } from "react";
 import { StaticChartCard } from "@/components/charts/static-chart-card";
 import { InfoTable } from "@/components/content/info-table";
@@ -65,27 +64,25 @@ function Bullets({ items }: { items: readonly string[] }) {
 
 /** 탄소중립 모식도 — 이미지 대신 막대 비교로 표현 */
 function NetZeroDiagram() {
-  const { now, future, source } = CARBON_NEUTRAL_DEFINITION.diagram;
+  const { now, future, source, sourceUrl } = CARBON_NEUTRAL_DEFINITION.diagram;
   return (
     <figure className="rounded-2xl border border-border p-5 sm:p-6">
       <figcaption className="mb-5 font-bold">탄소중립 모식도</figcaption>
       <div className="grid gap-6 sm:grid-cols-2">
         {[
-          { ...now, emissionH: "h-44", absorptionH: "h-20" },
-          { ...future, emissionH: "h-24", absorptionH: "h-24" },
+          { ...now, emissionH: "h-44", absorptionH: "h-10" },
+          { ...future, emissionH: "h-4", absorptionH: "h-4" },
         ].map((col) => (
           <div key={col.label} className="flex flex-col rounded-xl bg-muted/50 p-4">
             <p className="text-center font-semibold">{col.label}</p>
             <div className="mt-4 flex h-48 items-end justify-center gap-6 border-b border-border">
-              <div className="flex w-20 flex-col items-center gap-1">
-                <ArrowUp className="size-4" style={{ color: "var(--series-3)" }} aria-hidden />
+              <div className="flex w-20 flex-col items-center">
                 <div
                   className={`w-full rounded-t-md ${col.emissionH}`}
                   style={{ background: "var(--series-3)" }}
                 />
               </div>
-              <div className="flex w-20 flex-col items-center gap-1">
-                <ArrowDown className="size-4 text-primary" aria-hidden />
+              <div className="flex w-20 flex-col items-center">
                 <div className={`w-full rounded-t-md bg-primary ${col.absorptionH}`} />
               </div>
             </div>
@@ -99,7 +96,18 @@ function NetZeroDiagram() {
           </div>
         ))}
       </div>
-      <p className="mt-4 text-xs text-muted-foreground">자료: {source}</p>
+      <p className="mt-4 text-xs text-muted-foreground">
+        자료:{" "}
+        <a
+          href={sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-2 hover:text-primary"
+        >
+          {source}
+          <span className="sr-only"> (새 창)</span>
+        </a>
+      </p>
     </figure>
   );
 }
