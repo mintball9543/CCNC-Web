@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { SourceLink } from "./source-link";
 import type { InfoCell, InfoTableData } from "@/lib/content/carbon-info";
 
 const cellOf = (c: InfoCell) => (typeof c === "string" ? { text: c } : c);
@@ -107,7 +108,11 @@ export function InfoTable({
             <p key={n}>{n}</p>
           ))}
           {footnote}
-          {table.source && <p>자료: {table.source}</p>}
+          {table.source && (
+            <p>
+              자료: <SourceLink label={table.source} url={table.sourceUrl} />
+            </p>
+          )}
         </div>
       )}
     </div>

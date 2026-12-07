@@ -156,6 +156,7 @@ export const contentTableSchema = z
     ),
     notes: text(1000),
     source: text(200),
+    sourceUrl: optionalLink,
   })
   .refine((v) => v.rows.every((r) => r.cells.length === v.head.length), {
     message: "각 행의 칸 수가 머리글 칸 수와 같아야 합니다.",

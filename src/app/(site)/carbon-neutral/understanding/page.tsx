@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { StaticChartCard } from "@/components/charts/static-chart-card";
 import { InfoTable } from "@/components/content/info-table";
 import { PageToc } from "@/components/content/page-toc";
+import { SourceLink } from "@/components/content/source-link";
 import {
   CARBON_NEUTRAL_BACKGROUND,
   CARBON_NEUTRAL_DEFINITION,
@@ -190,7 +191,8 @@ export default async function Page() {
                       <Bullets items={cause.iceCore.points} />
                     </div>
                     <p className="mt-3 text-xs text-muted-foreground">
-                      자료: {cause.iceCore.source}
+                      자료:{" "}
+                      <SourceLink label={cause.iceCore.source} url={cause.iceCore.sourceUrl} />
                     </p>
                   </div>
                 </>
@@ -378,7 +380,9 @@ export default async function Page() {
               ))}
             </ul>
           </div>
-          <p className="text-xs text-muted-foreground">자료: {NATIONAL_STRATEGY.source}</p>
+          <p className="text-xs text-muted-foreground">
+            자료: <SourceLink label={NATIONAL_STRATEGY.source} url={NATIONAL_STRATEGY.sourceUrl} />
+          </p>
         </div>
         <div className="space-y-5">
           <SubHeading>국가 온실가스 감축목표</SubHeading>

@@ -85,3 +85,16 @@ export const systemChartContentKey = (c: ChartContent) =>
 export function differsFromSystemDefault(slug: SystemChartSlug, saved: ChartContent): boolean {
   return systemChartContentKey(saved) !== systemChartContentKey(systemChartDefault(slug));
 }
+
+/**
+ * 출처 링크가 생기기 전에 DB 에 저장된 도표 — 출처 글자가 처음 값과 같고 링크가 비어 있으면
+ * 처음 값의 원문 주소를 붙여 보여 준다. (관리자가 출처를 바꿨다면 그대로 둔다)
+ */
+export function withDefaultSourceUrl<
+  T extends { slug: string; source: string; sourceUrl: string | null },
+>(saved: T): T {
+  if (saved.sourceUrl) return saved;
+  const def = DEFAULTS[saved.slug as SystemChartSlug];
+  if (!def?.sourceUrl || (def.source ?? "").trim() !== saved.source.trim()) return saved;
+  return { ...saved, sourceUrl: def.sourceUrl };
+}

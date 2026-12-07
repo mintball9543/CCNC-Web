@@ -144,4 +144,6 @@ export interface ContentTable {
   /** 표 아래 주석 (줄마다 한 문단) */
   notes: string;
   source: string;
+  /** 출처 원문 주소 (이 항목이 생기기 전에 저장된 표에는 없을 수 있다) */
+  sourceUrl?: string | null;
 }

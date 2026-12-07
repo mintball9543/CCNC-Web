@@ -39,6 +39,7 @@ export function toContentTable(
     }),
     notes: (table.notes ?? []).join("\n"),
     source: table.source ?? "",
+    sourceUrl: table.sourceUrl ?? null,
   };
 }
 
@@ -61,6 +62,7 @@ export function toInfoTable(table: ContentTable, minWidth?: string): InfoTableDa
   const notes = splitNotes(table.notes);
   if (notes.length) info.notes = notes;
   if (table.source) info.source = table.source;
+  if (table.source && table.sourceUrl) info.sourceUrl = table.sourceUrl;
   if (minWidth) info.minWidth = minWidth;
   return info;
 }
@@ -93,4 +95,17 @@ export function contentTableMinWidth(slug: ContentTableSlug): string {
 /** 저장된 표가 코드에 넣어 둔 최신 공식 표(처음 값)와 다른지 */
 export function differsFromTableDefault(slug: ContentTableSlug, saved: ContentTable): boolean {
   return JSON.stringify(saved) !== JSON.stringify(contentTableDefault(slug));
+}
+
+/**
+ * 출처 링크가 생기기 전에 저장된 표 — 출처 글자가 처음 값과 같고 링크가 없으면 처음 값의 원문 주소를 붙인다.
+ */
+export function withDefaultTableSourceUrl(
+  slug: ContentTableSlug,
+  saved: ContentTable,
+): ContentTable {
+  if (saved.sourceUrl) return saved;
+  const def = DEFAULTS[slug].table;
+  if (!def.sourceUrl || def.source.trim() !== saved.source.trim()) return saved;
+  return { ...saved, sourceUrl: def.sourceUrl };
 }

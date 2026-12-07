@@ -91,6 +91,7 @@ export function chungnamTotalTable(data: StaticChart): InfoTableData {
       ],
     ],
     source: data.source,
+    sourceUrl: data.sourceUrl,
     minWidth: "min-w-[600px]",
   };
 }
@@ -145,6 +146,7 @@ export function localOutlookTable(data: StaticChart): InfoTableData {
     ]),
     notes: splitNotes(data.notes),
     source: data.source,
+    sourceUrl: data.sourceUrl,
     minWidth: "min-w-[600px]",
   };
 }

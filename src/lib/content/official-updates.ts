@@ -177,6 +177,7 @@ export function tableOfficialDiff(saved: ContentTable, official: ContentTable): 
       ["단위", saved.unit, official.unit],
       ["주석", saved.notes, official.notes],
       ["출처", saved.source, official.source],
+      ["출처 링크", saved.sourceUrl, official.sourceUrl],
     ]),
     columns,
     rows,

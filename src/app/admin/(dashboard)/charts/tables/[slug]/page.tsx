@@ -9,7 +9,7 @@ import {
 } from "@/lib/actions/content.actions";
 import { requireAdmin } from "@/lib/auth/guard";
 import { contentTableOf } from "@/lib/config/charts";
-import { contentTableDefault } from "@/lib/content/content-tables";
+import { contentTableDefault, withDefaultTableSourceUrl } from "@/lib/content/content-tables";
 import { hasNewOfficialTable, tableOfficialDiff } from "@/lib/content/official-updates";
 import * as settingsRepository from "@/lib/repositories/settings.repository";
 
@@ -45,7 +45,11 @@ async function Content({ params }: PageProps<"/admin/charts/tables/[slug]">) {
         />
       )}
       <ContentTableEditor
-        table={saved?.value ?? contentTableDefault(config.slug)}
+        table={
+          saved
+            ? withDefaultTableSourceUrl(config.slug, saved.value)
+            : contentTableDefault(config.slug)
+        }
         config={config}
         updatedAt={saved?.updatedAt.getTime()}
       />

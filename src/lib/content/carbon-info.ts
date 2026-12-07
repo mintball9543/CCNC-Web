@@ -28,6 +28,8 @@ export interface InfoTableData {
   rowHeaderCols?: number;
   notes?: string[];
   source?: string;
+  /** 출처 원문 주소 (있으면 '자료:' 표기가 새 창 링크가 된다) */
+  sourceUrl?: string | null;
   /** Tailwind 최소 너비 클래스 */
   minWidth?: string;
 }
@@ -47,6 +49,22 @@ export interface StaticChart {
 }
 
 const NATIONAL_COMMITTEE = "2050 탄소중립위원회(현 국가기후위기대응위원회)";
+
+/**
+ * 출처 원문 주소 — 공식 기관 게시글만 (2026-12-07 확인).
+ * 충남 기본계획: 국가기후위기대응위원회 '탄소중립·녹색성장 기본계획' 게시판의 광역지자체 기본계획 글(PDF 원문).
+ * 국가 기본계획: 국무조정실 '탄소중립·녹색성장 국가전략 및 제1차 국가 기본계획' 게시글(2023. 4. 원문).
+ * 시나리오: 국가기후위기대응위원회 정책자료 '2050 탄소중립 시나리오'(2021. 10. 18. 의결).
+ */
+export const CHUNGNAM_PLAN_URL =
+  "https://www.pcccr.go.kr/base/board/read?boardManagementNo=60&boardNo=3496&menuLevel=2&menuNo=96";
+export const NATIONAL_PLAN_URL =
+  "https://www.opm.go.kr/opm/info/2050cnc_plan.do?mode=view&articleNo=159027";
+const NATIONAL_PLAN_DRAFT_URL =
+  "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156558311";
+const NATIONAL_SCENARIO_URL =
+  "https://www.pcccr.go.kr/base/board/read?boardManagementNo=4&boardNo=101&menuLevel=2&menuNo=15";
+const IPCC_AR6_GWP_URL = "https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-7/";
 
 /* ───────────────────────── 1. 탄소중립 이해 ───────────────────────── */
 
@@ -127,6 +145,8 @@ export const NATURAL_CAUSES = [
         "기온과 이산화탄소 농도는 거의 같은 모양으로 함께 오르내리며, 약 10만 년 주기로 빙하기와 간빙기가 반복되었습니다.",
       ],
       source: "Fabrice Lambert, Wikimedia Commons",
+      // EPICA Dome C 빙하코어 기온·CO₂·먼지 그래프 (CC BY-SA, 공식 기관 자료 아님 — 사용자 요청으로 링크, 2026-12-07)
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:%22EDC_TempCO2Dust%22.svg",
     },
   },
   {
@@ -207,6 +227,7 @@ export const GHG_PROPERTIES_TABLE: InfoTableData = {
     "* 이산화탄소는 시간이 지나도 분해되지 않고 해양·대기·육지 사이를 옮겨 다니기 때문에 수명을 하나의 값으로 나타낼 수 없습니다. 늘어난 이산화탄소 일부는 빠르게 흡수되지만, 일부는 해양 퇴적물로 옮겨지는 매우 느린 과정 때문에 수천 년 동안 대기에 남습니다.",
   ],
   source: "IPCC 제5·6차 평가보고서",
+  sourceUrl: IPCC_AR6_GWP_URL,
   minWidth: "min-w-[420px]",
 };
 
@@ -280,6 +301,7 @@ export const KOREA_SECTOR_EMISSIONS_TABLE: InfoTableData = {
     "※ 2025년 공표부터 산정 기준이 1996 IPCC 지침에서 2006 IPCC 지침으로 바뀌어 과거 연도 값도 다시 산정되었습니다(예: 2018년 총배출량 727.6 → 778.9백만 tCO₂eq). 소수점 반올림으로 합계가 맞지 않을 수 있습니다.",
   ],
   source: NATIONAL_INVENTORY_SOURCE,
+  sourceUrl: NATIONAL_INVENTORY_URL,
   minWidth: "min-w-[520px]",
 };
 
@@ -391,7 +413,8 @@ export const NATIONAL_STRATEGY = {
     { text: "국가 탄소중립·녹색성장 기본계획 수립", cycle: "5년마다" },
     { text: "탄녹위+중앙부처+지자체의 상설협의체 운영 및 체계적 이행점검", cycle: "매년" },
   ],
-  source: "국가 탄소중립·녹색성장 기본계획(안)",
+  source: "국가 탄소중립·녹색성장 기본계획(안), 관계부처 합동 (2023. 3. 21.)",
+  sourceUrl: NATIONAL_PLAN_DRAFT_URL,
 } as const;
 
 /**
@@ -439,13 +462,16 @@ export const NATIONAL_GHG_TARGETS = {
         "대한민국 정책브리핑, 탄소중립위 2035년까지 '온실가스 53~61% 감축안' 의결 (2025. 11. 10.)",
       url: "https://www.korea.kr/news/policyNewsView.do?newsId=148954505",
     },
+    // 뉴스 기사 2건을 정부 보도자료로 교체 (2026-12-07 원문 확인: 부문별 감축률 표, 2040·2045 범위·시한)
     {
-      label: "뉴시스, 2035년 온실가스 감축 목표 '53~61%' 확정 — 부문별 감축률 (2025. 11. 10.)",
-      url: "https://www.newsis.com/view/NISX20251110_0003397350",
+      label:
+        "기후에너지환경부 보도자료, 2035 국가 온실가스 감축목표 및 제4기 배출권거래제 할당계획, 국무회의서 확정 (2025. 11. 11.)",
+      url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156727601",
     },
     {
-      label: "아주경제, '2035년 NDC 53~61%' 탄소중립기본법 개정안 국회 통과 (2026. 8. 26.)",
-      url: "https://www.ajunews.com/view/20260826160058862",
+      label:
+        "기후에너지환경부 보도자료, 기후위기 대응을 위한 탄소중립기본법 개정안, 기후적응법 제정안 국회 통과 (2026. 8. 26.)",
+      url: "https://www.mcee.go.kr/home/web/board/read.do?menuId=10598&boardId=1886480&boardMasterId=939",
     },
   ],
 } as const;
@@ -466,6 +492,7 @@ export const NATIONAL_TARGET_CHART: StaticChart = {
     { label: "2050(B안)", values: [117.3, -117.3, 0] },
   ],
   source: "제1차 국가 탄소중립·녹색성장 기본계획 (2023. 4.)",
+  sourceUrl: NATIONAL_PLAN_URL,
 };
 
 export const NATIONAL_SCENARIO_TABLE: InfoTableData = {
@@ -544,7 +571,8 @@ export const NATIONAL_SCENARIO_TABLE: InfoTableData = {
       },
     ],
   ],
-  source: `탄소중립 학습 자료집, ${NATIONAL_COMMITTEE}`,
+  source: `2050 탄소중립 시나리오 (2021. 10.), ${NATIONAL_COMMITTEE}`,
+  sourceUrl: NATIONAL_SCENARIO_URL,
   minWidth: "min-w-[640px]",
 };
 
@@ -580,6 +608,7 @@ export const CHUNGNAM_2045 = {
     },
   ],
   source: "충청남도 2045 탄소중립 녹색성장 기본계획",
+  sourceUrl: CHUNGNAM_PLAN_URL,
 } as const;
 
 /**
@@ -601,6 +630,7 @@ export const CHUNGNAM_TARGETS_DATA: StaticChart = {
     { label: "2045", values: [100] },
   ],
   source: CHUNGNAM_2045.source,
+  sourceUrl: CHUNGNAM_PLAN_URL,
 };
 
 /**
@@ -632,9 +662,9 @@ export const CHUNGNAM_PLAN_PROGRESS = {
       url: "https://www.chungnam.go.kr/cnportal/cnapcPressList/cnapcPress/view.do?nttId=2156035&menuNo=500498&pageIndex=1",
     },
     {
-      label:
-        "매일일보, 충남도 '2026년 탄소중립·녹색성장 기본계획 추진상황 보고회' 개최 (2026. 4. 20.)",
-      url: "https://www.m-i.kr/news/articleView.html?idxno=1365868",
+      // 기존 매일일보 기사를 도 보도자료로 교체 (2026-12-07 원문 확인: 2025년 133만 9100톤, 목표 대비 101%)
+      label: "충청남도 보도자료, 충남도, 탄소중립 기본계획 추진 상황 점검 (2026. 4. 20.)",
+      url: "https://www.chungnam.go.kr/cnportal/cnapcPressList/cnapcPress/view.do?nttId=2175882&menuNo=500498",
     },
   ],
   table: {
@@ -786,6 +816,7 @@ export const CHUNGNAM_LOCAL_OUTLOOK_DATA: StaticChart = {
     { label: "2034(전망)", values: [16853.4] },
   ],
   source: "충청남도 2045 탄소중립 녹색성장 기본계획, 충청남도",
+  sourceUrl: CHUNGNAM_PLAN_URL,
 };
 
 /* ───────────────────────── 4. 부문별 감축목표 ───────────────────────── */
@@ -1454,6 +1485,7 @@ export const SECTOR_TARGETS: SectorTarget[] = [
 ];
 
 export const SECTOR_SOURCE = "충청남도 2045 탄소중립 녹색성장 기본계획";
+export const SECTOR_SOURCE_URL = CHUNGNAM_PLAN_URL;
 
 export const SECTOR_INTRO_NOTE =
   "아래 목표와 과제는 모두 충청남도 지역 기준으로, 2024년에 수립한 「충청남도 2045 탄소중립 녹색성장 기본계획」(2024~2033) 내용입니다(국가 목표가 아님). 8개 부문 중 건물·수송·농축수산·폐기물·흡수원·이행기반은 도가 관리하는 부문으로 2018년 대비 2045년 감축목표가 정해져 있고, 충남 배출의 대부분을 차지하는 전환(발전)·산업은 국가가 관리하는 부문이라 톤 단위 목표 대신 이행지표로 관리합니다. 기본계획은 아직 개정되지 않아 목표는 그대로 유효하며, 주요지표의 '수립 당시' 값은 계획을 세울 때의 값입니다.";

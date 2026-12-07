@@ -7,7 +7,7 @@ import { dismissOfficialUpdateAction, resetSystemChartAction } from "@/lib/actio
 import { requireAdmin } from "@/lib/auth/guard";
 import { systemChartOf } from "@/lib/config/charts";
 import { chartOfficialDiff, hasNewOfficialChart } from "@/lib/content/official-updates";
-import { systemChartDefault } from "@/lib/content/system-charts";
+import { systemChartDefault, withDefaultSourceUrl } from "@/lib/content/system-charts";
 import * as settingsRepository from "@/lib/repositories/settings.repository";
 
 export const metadata = { title: "도표 수정" };
@@ -40,7 +40,7 @@ async function Content({ params }: PageProps<"/admin/charts/[id]">) {
         dismissHidden={{ kind: "chart", slug: system.slug }}
         source={official.source || undefined}
       />
-      <ChartEditor chart={chart} system={system} />
+      <ChartEditor chart={withDefaultSourceUrl(chart)} system={system} />
     </>
   );
 }

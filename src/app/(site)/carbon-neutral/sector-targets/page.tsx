@@ -1,10 +1,12 @@
 import { InfoTable } from "@/components/content/info-table";
+import { SourceLink } from "@/components/content/source-link";
 import { Tabs } from "@/components/ui/tabs";
 import {
   SECTOR_INDICATOR_HEAD,
   SECTOR_INTRO_NOTE,
   SECTOR_RECENT_STATUS,
   SECTOR_SOURCE,
+  SECTOR_SOURCE_URL,
   SECTOR_TARGETS,
   sectorTaskSummary,
   type SectorRecentStatus,
@@ -152,7 +154,9 @@ function SectorPanel({ sector, total }: { sector: SectorTarget; total: StaticCha
           ))}
         </ol>
       </section>
-      <p className="text-xs text-muted-foreground">자료: {SECTOR_SOURCE}</p>
+      <p className="text-xs text-muted-foreground">
+        자료: <SourceLink label={SECTOR_SOURCE} url={SECTOR_SOURCE_URL} />
+      </p>
     </div>
   );
 }
