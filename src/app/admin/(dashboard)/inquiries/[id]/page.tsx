@@ -3,10 +3,14 @@ import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { AdminSuspense } from "@/components/admin/admin-suspense";
 import { AnswerForm } from "@/components/admin/answer-form";
 import { InquiryStatusBadge } from "@/components/inquiry/inquiry-table";
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
-import { Badge, Card } from "@/components/ui/feedback";
-import { deleteAnswerAction, deleteInquiryAction } from "@/lib/actions/inquiry-admin.actions";
+import { Alert, Badge, Card } from "@/components/ui/feedback";
+import {
+  deleteAnswerAction,
+  deleteInquiryAction,
+  setInquiryHiddenAction,
+} from "@/lib/actions/inquiry-admin.actions";
 import { requireAdmin } from "@/lib/auth/guard";
 import { isAnonymizedInquiry } from "@/lib/inquiry/anonymized";
 import { isMailConfigured } from "@/lib/mail/mailer";
@@ -38,6 +42,11 @@ async function Content({ params }: PageProps<"/admin/inquiries/[id]">) {
             <ButtonLink href="/admin/inquiries" variant="secondary" size="sm">
               목록
             </ButtonLink>
+            <form action={setInquiryHiddenAction.bind(null, inquiry.id, !inquiry.isHidden)}>
+              <Button type="submit" variant="secondary" size="sm">
+                {inquiry.isHidden ? "다시 보이기" : "공개 화면에서 숨기기"}
+              </Button>
+            </form>
             <form action={deleteInquiryAction.bind(null, inquiry.id)}>
               <ConfirmSubmitButton message="문의와 답변을 모두 삭제하시겠습니까?">
                 문의 삭제
@@ -46,11 +55,18 @@ async function Content({ params }: PageProps<"/admin/inquiries/[id]">) {
           </>
         }
       />
+      {inquiry.isHidden && (
+        <Alert className="mb-6">
+          홈페이지에서 숨긴 문의입니다. 문의 목록·상세에 나오지 않고 작성자도 수정·삭제할 수
+          없습니다. &lsquo;다시 보이기&rsquo;를 누르면 원래대로 공개됩니다.
+        </Alert>
+      )}
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
           <div className="flex items-center gap-2">
             <InquiryStatusBadge status={inquiry.answeredAt ? "answered" : "pending"} />
             {inquiry.isPrivate && <Badge>비공개</Badge>}
+            {inquiry.isHidden && <Badge>숨김</Badge>}
             <h2 className="text-lg font-bold">{inquiry.title}</h2>
           </div>
           <dl className="mt-4 grid grid-cols-[5rem_1fr] gap-y-1 text-sm">

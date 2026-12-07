@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { rangeBetween } from "@/lib/utils/range-select";
 
 interface BulkSelection {
+  count: number;
   allChecked: boolean;
   toggleAll: (checked: boolean) => void;
 }
@@ -29,10 +30,13 @@ const BulkSelectionContext = createContext<BulkSelection | null>(null);
 export function BulkDeleteForm({
   action,
   itemLabel = "게시글",
+  extraActions,
   children,
 }: {
   action: (formData: FormData) => Promise<void>;
   itemLabel?: string;
+  /** 선택 삭제 옆에 둘 다른 선택 작업 버튼 (BulkActionButton) */
+  extraActions?: ReactNode;
   children: ReactNode;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -73,16 +77,23 @@ export function BulkDeleteForm({
 
   return (
     <BulkSelectionContext
-      value={{ allChecked: selection.total > 0 && selection.count === selection.total, toggleAll }}
+      value={{
+        count: selection.count,
+        allChecked: selection.total > 0 && selection.count === selection.total,
+        toggleAll,
+      }}
     >
       <form ref={formRef} action={action} onChange={refresh} onClick={handleClick}>
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground" aria-live="polite">
             {selection.count > 0
               ? `${selection.count}건 선택됨`
-              : "삭제할 항목을 선택하세요. (Shift 를 누른 채 누르면 사이의 항목을 한 번에 선택)"}
+              : `${extraActions ? "처리할" : "삭제할"} 항목을 선택하세요. (Shift 를 누른 채 누르면 사이의 항목을 한 번에 선택)`}
           </p>
-          <DeleteSelectedButton count={selection.count} itemLabel={itemLabel} />
+          <div className="flex shrink-0 flex-wrap justify-end gap-2">
+            {extraActions}
+            <DeleteSelectedButton count={selection.count} itemLabel={itemLabel} />
+          </div>
         </div>
         {children}
       </form>
@@ -110,6 +121,33 @@ function DeleteSelectedButton({ count, itemLabel }: { count: number; itemLabel: 
     >
       <Trash2 className="size-4" aria-hidden />
       {pending ? "삭제 중…" : `선택 삭제${count > 0 ? ` (${count})` : ""}`}
+    </Button>
+  );
+}
+
+/** 선택 삭제 외의 선택 작업 버튼 (예: 선택 숨기기) — BulkDeleteForm 의 extraActions 로 넣는다 */
+export function BulkActionButton({
+  formAction,
+  label,
+  icon,
+}: {
+  formAction: (formData: FormData) => Promise<void>;
+  label: string;
+  icon?: ReactNode;
+}) {
+  const selection = use(BulkSelectionContext);
+  const { pending } = useFormStatus();
+  const count = selection?.count ?? 0;
+  return (
+    <Button
+      type="submit"
+      formAction={formAction}
+      variant="secondary"
+      size="sm"
+      disabled={count === 0 || pending}
+    >
+      {icon}
+      {`${label}${count > 0 ? ` (${count})` : ""}`}
     </Button>
   );
 }

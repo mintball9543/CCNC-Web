@@ -9,7 +9,10 @@ import { ANONYMIZED_AUTHOR } from "@/lib/inquiry/anonymized";
 /** 문의 데이터 접근 계층 */
 
 function toSummary(
-  row: Pick<InquiryRow, "id" | "title" | "authorName" | "isPrivate" | "answeredAt" | "createdAt">,
+  row: Pick<
+    InquiryRow,
+    "id" | "title" | "authorName" | "isPrivate" | "isHidden" | "answeredAt" | "createdAt"
+  >,
 ): InquirySummary {
   return {
     id: row.id,
@@ -17,6 +20,7 @@ function toSummary(
     maskedAuthor:
       row.authorName === ANONYMIZED_AUTHOR ? ANONYMIZED_AUTHOR : maskName(row.authorName),
     isPrivate: row.isPrivate,
+    isHidden: row.isHidden,
     status: row.answeredAt ? "answered" : "pending",
     createdAt: row.createdAt,
   };
@@ -27,6 +31,7 @@ const summaryColumns = {
   title: inquiries.title,
   authorName: inquiries.authorName,
   isPrivate: inquiries.isPrivate,
+  isHidden: inquiries.isHidden,
   answeredAt: inquiries.answeredAt,
   createdAt: inquiries.createdAt,
 };
@@ -36,14 +41,19 @@ export async function listInquiries({
   pageSize = 10,
   status,
   ownerKeyHash,
+  visibility = "visible",
 }: {
   page?: number;
   pageSize?: number;
   status?: "pending" | "answered";
   /** '본인 글 보기' — 이 브라우저에서 작성한 문의만 */
   ownerKeyHash?: string;
+  /** 숨긴 문의 포함 여부 — 공개 화면은 기본값(visible), 관리자는 all 또는 hidden */
+  visibility?: "visible" | "hidden" | "all";
 } = {}): Promise<Paginated<InquirySummary>> {
   const conditions: SQL[] = [];
+  if (visibility === "visible") conditions.push(eq(inquiries.isHidden, false));
+  if (visibility === "hidden") conditions.push(eq(inquiries.isHidden, true));
   if (status === "pending") conditions.push(isNull(inquiries.answeredAt));
   if (status === "answered") conditions.push(isNotNull(inquiries.answeredAt));
   if (ownerKeyHash) conditions.push(eq(inquiries.ownerKeyHash, ownerKeyHash));
@@ -69,10 +79,10 @@ export async function listInquiries({
   };
 }
 
-/** 공개 상세 — 비공개 글은 본문/답변을 제외하고 반환 */
+/** 공개 상세 — 비공개 글은 본문/답변을 제외하고 반환, 숨긴 문의는 없는 글로 처리 */
 export async function findPublicInquiry(id: number): Promise<PublicInquiryDetail | null> {
   const row = await db.query.inquiries.findFirst({ where: eq(inquiries.id, id) });
-  if (!row) return null;
+  if (!row || row.isHidden) return null;
   return {
     ...toSummary(row),
     content: row.isPrivate ? null : row.content,
@@ -107,6 +117,7 @@ export async function findInquiryAuth(id: number) {
       id: inquiries.id,
       title: inquiries.title,
       isPrivate: inquiries.isPrivate,
+      isHidden: inquiries.isHidden,
       passwordHash: inquiries.passwordHash,
       ownerKeyHash: inquiries.ownerKeyHash,
       answeredAt: inquiries.answeredAt,
@@ -174,8 +185,19 @@ export async function deleteInquiry(id: number): Promise<void> {
   await db.delete(inquiries).where(eq(inquiries.id, id));
 }
 
+/** 답변 대기 문의 수 — 숨긴 문의(스팸 등)는 처리할 일이 아니므로 세지 않는다 */
 export async function countPendingInquiries(): Promise<number> {
-  return db.$count(inquiries, isNull(inquiries.answeredAt));
+  return db.$count(inquiries, and(isNull(inquiries.answeredAt), eq(inquiries.isHidden, false)));
+}
+
+/** 공개 화면에서 숨기기 / 다시 보이기 — 바뀐 문의의 id·제목을 돌려준다 */
+export async function setInquiriesHidden(ids: number[], hidden: boolean) {
+  if (ids.length === 0) return [];
+  return db
+    .update(inquiries)
+    .set({ isHidden: hidden })
+    .where(and(inArray(inquiries.id, ids), eq(inquiries.isHidden, !hidden)))
+    .returning({ id: inquiries.id, title: inquiries.title });
 }
 
 export async function markInquiryNotified(id: number): Promise<void> {

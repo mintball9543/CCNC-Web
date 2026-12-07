@@ -13,6 +13,8 @@ export interface Inquiry {
   answeredBy: string | null;
   answeredAt: Date | null;
   notifiedAt: Date | null;
+  /** 관리자가 공개 화면에서 숨김 */
+  isHidden: boolean;
   /** 비밀번호 설정 여부 (해시는 노출하지 않음) */
   hasPassword: boolean;
   createdAt: Date;
@@ -25,6 +27,8 @@ export interface InquirySummary {
   title: string;
   maskedAuthor: string;
   isPrivate: boolean;
+  /** 관리자가 숨긴 문의 (공개 목록에는 나오지 않으므로 관리자 화면에서만 true) */
+  isHidden: boolean;
   status: InquiryStatus;
   createdAt: Date;
 }

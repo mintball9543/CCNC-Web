@@ -88,6 +88,7 @@ export function InquiryTable({
                     <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-label="비공개" />
                   )}
                   <span className="line-clamp-1">{item.title}</span>
+                  {item.isHidden && <Badge className="shrink-0">숨김</Badge>}
                 </Link>
               </td>
               <td className="px-1 pb-4 text-xs text-muted-foreground sm:py-4 sm:text-center sm:text-sm">

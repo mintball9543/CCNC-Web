@@ -108,14 +108,7 @@ export async function deleteInquiryAction(id: number): Promise<void> {
 /** 선택 삭제 — 체크한 문의(name="ids")를 한 번에 삭제 */
 export async function bulkDeleteInquiriesAction(formData: FormData): Promise<void> {
   await requireAdmin();
-  const ids = [
-    ...new Set(
-      formData
-        .getAll("ids")
-        .map(Number)
-        .filter((n) => Number.isInteger(n) && n > 0),
-    ),
-  ];
+  const ids = idsFrom(formData);
   const targets = await inquiryRepository.findInquiriesByIds(ids);
   if (targets.length > 0) {
     await inquiryRepository.deleteInquiries(targets.map((t) => t.id));
@@ -131,4 +124,52 @@ export async function bulkDeleteInquiriesAction(formData: FormData): Promise<voi
     updateTag(cacheTags.inquiries);
   }
   redirect("/admin/inquiries");
+}
+
+function idsFrom(formData: FormData) {
+  return [
+    ...new Set(
+      formData
+        .getAll("ids")
+        .map(Number)
+        .filter((n) => Number.isInteger(n) && n > 0),
+    ),
+  ];
+}
+
+async function setHidden(ids: number[], hidden: boolean) {
+  const changed = await inquiryRepository.setInquiriesHidden(ids, hidden);
+  if (changed.length === 0) return;
+  const label = hidden ? "숨김" : "다시 보이기";
+  await recordAudit({
+    action: hidden ? "inquiry.hide" : "inquiry.unhide",
+    target: changed
+      .map((t) => `inquiries:${t.id}`)
+      .join(",")
+      .slice(0, 300),
+    summary:
+      changed.length === 1
+        ? `문의 ${label}: ${changed[0].title}`
+        : `문의 ${changed.length}건 ${label}: ${changed.map((t) => t.title).join(", ")}`,
+  });
+  for (const t of changed) updateTag(cacheTags.inquiry(t.id));
+  updateTag(cacheTags.inquiries);
+}
+
+/** 공개 화면에서 숨기기 / 다시 보이기 (문의 상세) — 삭제하지 않으므로 언제든 되돌릴 수 있다 */
+export async function setInquiryHiddenAction(id: number, hidden: boolean): Promise<void> {
+  await requireAdmin();
+  await setHidden([id], hidden);
+}
+
+/** 선택 숨기기 — 체크한 문의(name="ids")를 공개 화면에서 숨긴다 */
+export async function bulkHideInquiriesAction(formData: FormData): Promise<void> {
+  await requireAdmin();
+  await setHidden(idsFrom(formData), true);
+}
+
+/** 선택 다시 보이기 */
+export async function bulkUnhideInquiriesAction(formData: FormData): Promise<void> {
+  await requireAdmin();
+  await setHidden(idsFrom(formData), false);
 }

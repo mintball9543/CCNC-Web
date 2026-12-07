@@ -90,7 +90,7 @@ export async function unlockInquiryAction(
   if (!result.ok) return { ok: false, message: "비밀번호가 일치하지 않습니다." };
 
   const inquiry = await inquiryRepository.findInquiry(parsed.data.id);
-  if (!inquiry) return { ok: false, message: "문의를 찾을 수 없습니다." };
+  if (!inquiry || inquiry.isHidden) return { ok: false, message: "문의를 찾을 수 없습니다." };
   return {
     ok: true,
     data: {
@@ -109,7 +109,8 @@ export async function unlockInquiryAction(
 /** 작성자 본인 확인 — 답변 전 + (작성 브라우저 또는 비밀번호) */
 async function authorize(id: number, currentPassword: string | null) {
   const auth = await inquiryRepository.findInquiryAuth(id);
-  if (!auth) return { auth: null, error: "문의를 찾을 수 없습니다." } as const;
+  // 관리자가 숨긴 문의는 작성자도 수정·삭제할 수 없다
+  if (!auth || auth.isHidden) return { auth: null, error: "문의를 찾을 수 없습니다." } as const;
 
   const ownerKeyHash = await getOwnerKeyHash();
   const password = await checkPassword(currentPassword, auth.passwordHash);
