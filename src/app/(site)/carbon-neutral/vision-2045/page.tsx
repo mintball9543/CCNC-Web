@@ -1,4 +1,5 @@
 import { InfoTable } from "@/components/content/info-table";
+import { SourceLink } from "@/components/content/source-link";
 import { MenuLink } from "@/components/layout/menu-link";
 import { CHUNGNAM_2045, CHUNGNAM_PLAN_PROGRESS } from "@/lib/content/carbon-info";
 import { projectHref } from "@/lib/content/center-plan";
@@ -89,7 +90,9 @@ export default async function Page() {
           </MenuLink>
           에서 볼 수 있습니다.
         </p>
-        <p className="mt-2 text-xs text-muted-foreground">자료: {CHUNGNAM_2045.source}</p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          자료: <SourceLink label={CHUNGNAM_2045.source} url={CHUNGNAM_2045.sourceUrl} />
+        </p>
       </section>
       <section aria-labelledby="progress-heading" className="space-y-5">
         <h2 id="progress-heading" className="text-xl font-bold">

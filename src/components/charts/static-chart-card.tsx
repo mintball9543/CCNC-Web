@@ -1,6 +1,7 @@
 import type { StaticChart } from "@/lib/content/carbon-info";
 import { splitNotes } from "@/lib/content/emission-views";
 import { DataChart } from "./data-chart";
+import { SourceLink } from "@/components/content/source-link";
 
 /** 콘텐츠 도표 카드 (관리자 도표 관리와 같은 DataChart 사용) */
 export function StaticChartCard({
@@ -26,19 +27,7 @@ export function StaticChartCard({
       ))}
       {chart.source && (
         <p className="mt-3 text-xs text-muted-foreground">
-          자료:{" "}
-          {chart.sourceUrl ? (
-            <a
-              href={chart.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline"
-            >
-              {chart.source}
-            </a>
-          ) : (
-            chart.source
-          )}
+          자료: <SourceLink label={chart.source} url={chart.sourceUrl} />
         </p>
       )}
     </section>

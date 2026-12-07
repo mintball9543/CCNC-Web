@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight, Leaf } from "lucide-react";
 import { CountUp } from "@/components/motion/count-up";
+import { SourceLink } from "@/components/content/source-link";
 import { Container } from "@/components/ui/container";
 import type { StaticChart } from "@/lib/content/carbon-info";
 import { type CarbonPlan, chungnamPathway, chungnamSectorShares } from "@/lib/content/home-carbon";
@@ -48,7 +49,7 @@ export function CarbonDataSection({
 }) {
   if (data.rows.length === 0) return null;
   const unit = data.unit;
-  const source = data.source ?? "";
+  const source = { label: data.source ?? "", url: data.sourceUrl ?? null };
   const pathway = chungnamPathway(data, plan);
   const { year, sectors } = chungnamSectorShares(data);
   const localShare =
@@ -181,7 +182,7 @@ function PathwayCard({
   pathway: ReturnType<typeof chungnamPathway>;
   plan: CarbonPlan;
   unit: string;
-  source: string;
+  source: { label: string; url: string | null };
 }) {
   const max = Math.max(...pathway.map((p) => p.value));
   // 실적 차이가 잘 보이도록 세로축을 0이 아닌 값부터 시작한다.
@@ -345,7 +346,8 @@ function PathwayCard({
         <div>
           <dt className="inline font-semibold text-foreground">자료</dt>{" "}
           <dd className="inline">
-            {source} · 감축률: {plan.source}
+            <SourceLink {...source} /> · 감축률:{" "}
+            <SourceLink label={plan.source} url={plan.sourceUrl} />
           </dd>
         </div>
       </dl>
@@ -364,7 +366,7 @@ function SectorCard({
   sectors: ReturnType<typeof chungnamSectorShares>["sectors"];
   localShare: number;
   unit: string;
-  source: string;
+  source: { label: string; url: string | null };
 }) {
   return (
     <figure
@@ -423,7 +425,9 @@ function SectorCard({
         등 <strong>지자체 관리권한 부문</strong>이 총배출량의{" "}
         <strong className="text-primary">{fmt(localShare)}%</strong>를 차지합니다.
       </p>
-      <p className="mt-auto pt-4 text-xs text-muted-foreground">자료: {source}</p>
+      <p className="mt-auto pt-4 text-xs text-muted-foreground">
+        자료: <SourceLink {...source} />
+      </p>
     </figure>
   );
 }
