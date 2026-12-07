@@ -267,6 +267,8 @@ export const relatedSites = sqliteTable("related_sites", {
   url: text("url").notNull(),
   /** 로고 이미지 (/related-sites/… 기본 이미지 또는 업로드한 /files/{id}) */
   logoUrl: text("logo_url"),
+  /** 한두 줄 소개 (선택) — 센터소개 > 관련 사이트 페이지에 표시 */
+  description: text("description"),
   isVisible: integer("is_visible", { mode: "boolean" }).notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),
   ...timestamps,

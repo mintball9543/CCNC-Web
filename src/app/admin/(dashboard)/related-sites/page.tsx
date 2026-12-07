@@ -14,7 +14,7 @@ export default function RelatedSitesAdminPage() {
     <>
       <AdminPageHeader
         title="관련 사이트"
-        description="메인 화면 하단에 로고와 함께 표시되는 관련 기관 사이트입니다. 주소나 로고가 바뀌면 여기서 수정하세요."
+        description="메인 화면 맨 아래와 센터소개 > 관련 사이트 페이지에 함께 표시되는 관련 기관 사이트입니다. 주소·로고·소개가 바뀌면 여기서 수정하세요."
         actions={
           <ButtonLink href="/admin/related-sites/new">
             <Plus className="size-4" aria-hidden />
@@ -51,6 +51,9 @@ async function Content() {
             </span>
             <span className="truncate text-sm font-medium">{site.name}</span>
             <span className="truncate text-xs text-muted-foreground">{site.url}</span>
+            {site.description && (
+              <span className="line-clamp-2 text-xs text-muted-foreground">{site.description}</span>
+            )}
             <span className="flex gap-1">
               <Badge>순서 {site.sortOrder}</Badge>
               <Badge tone={site.isVisible ? "primary" : "neutral"}>

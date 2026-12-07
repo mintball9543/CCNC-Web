@@ -240,6 +240,12 @@ export const relatedSiteSchema = z.object({
         /^https:\/\//.test(v),
       "로고는 업로드한 이미지 또는 https 주소만 사용할 수 있습니다.",
     ),
+  description: z
+    .string()
+    .trim()
+    .max(200, "소개는 200자 이내로 입력하세요.")
+    .nullish()
+    .transform((v) => (v ? v : null)),
   isVisible: checkbox,
   sortOrder: order,
 });

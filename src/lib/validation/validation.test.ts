@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { inquirySchema } from "./inquiry.schema";
 import { popupSchema } from "./popup.schema";
 import { postSchema } from "./post.schema";
-import { orgMemberSchema } from "./settings.schema";
+import { orgMemberSchema, relatedSiteSchema } from "./settings.schema";
 
 const basePopup = {
   title: "팝업",
@@ -101,5 +101,23 @@ describe("orgMemberSchema 함께 맡은 소속", () => {
 
   it("JSON 이 깨지면 오류", () => {
     expect(orgMemberSchema.safeParse({ ...base, extraRoles: "{" }).success).toBe(false);
+  });
+});
+
+describe("relatedSiteSchema 소개", () => {
+  const base = { name: "탄소중립녹색성장위원회", url: "https://www.2050cnc.go.kr", sortOrder: "0" };
+
+  it("소개는 선택 — 비우면 null", () => {
+    expect(relatedSiteSchema.parse(base).description).toBeNull();
+    expect(relatedSiteSchema.parse({ ...base, description: "  " }).description).toBeNull();
+  });
+
+  it("앞뒤 공백을 지우고 200자까지 받는다", () => {
+    expect(relatedSiteSchema.parse({ ...base, description: " 국가 위원회 " }).description).toBe(
+      "국가 위원회",
+    );
+    expect(relatedSiteSchema.safeParse({ ...base, description: "가".repeat(201) }).success).toBe(
+      false,
+    );
   });
 });
