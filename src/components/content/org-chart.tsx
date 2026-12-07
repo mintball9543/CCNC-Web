@@ -3,18 +3,11 @@ import { COLLABORATING_INSTITUTIONS } from "@/lib/content/center-plan";
 import { buildOrgChart, committeeSizeLabel, dutyLines, type OrgTeam } from "@/lib/utils/org-chart";
 import type { OrgMember } from "@/types";
 
-/** 직위 「이름」 표시 */
-function Person({ member, tone = "soft" }: { member: OrgMember; tone?: "soft" | "light" }) {
+/** 직위 표시 — 조직도에는 이름을 싣지 않는다 (이름·연락처는 아래 '담당자 연락처' 표) */
+function Person({ member }: { member: OrgMember }) {
   return (
-    <span
-      className={
-        tone === "light"
-          ? "inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-sm font-semibold"
-          : "inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-sm font-semibold text-foreground"
-      }
-    >
-      <span className="font-medium opacity-80">{member.position}</span>
-      <span>「{member.name}」</span>
+    <span className="inline-flex items-center rounded-full bg-primary-soft px-3 py-1 text-sm font-semibold text-foreground">
+      {member.position}
     </span>
   );
 }
@@ -67,6 +60,7 @@ function TeamCard({ team }: { team: OrgTeam }) {
 /**
  * 센터 조직도 — 센터장 → 직속(사무국장) → 팀별 칸.
  * 왼쪽에는 공동 연구(지원) 인력, 오른쪽에는 운영위원회·협력 연구기관을 점선으로 연결한다.
+ * 센터장·직속·팀 칸에는 직위만 보이고 이름은 싣지 않는다(공동 연구 상자만 이름 표시).
  * 구성원은 관리자 > 조직도, 운영위원회 인원은 관리자 > 운영위원회에서 바꾼다.
  */
 export function OrgChartView({
@@ -115,10 +109,7 @@ export function OrgChartView({
                 className="absolute top-1/2 -right-5 hidden h-0 w-5 border-t-2 border-dashed border-primary/70 lg:block"
                 aria-hidden
               />
-              <p className="inline-block rounded-full bg-white/20 px-3 py-0.5 text-sm font-semibold">
-                {head.position}
-              </p>
-              <p className="mt-1.5 text-3xl font-bold tracking-wide">{head.name}</p>
+              <p className="text-3xl font-bold tracking-wide">{head.position}</p>
               {head.duties && (
                 <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-white/80">
                   {head.duties}
@@ -157,7 +148,7 @@ export function OrgChartView({
                 key={d.id}
                 className="min-w-64 rounded-2xl bg-primary px-6 py-4 text-center text-primary-foreground shadow"
               >
-                <Person member={d} tone="light" />
+                <p className="text-xl font-bold">{d.position}</p>
                 {dutyLines(d.duties).length > 0 && (
                   <p className="mt-2 text-sm leading-relaxed opacity-90">
                     {dutyLines(d.duties).join(" · ")}
