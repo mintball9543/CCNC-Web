@@ -6,6 +6,7 @@ node_modules
 Dockerfile
 docker-compose.yml
 data
+backups
 .env
 .env.*
 !.env.example

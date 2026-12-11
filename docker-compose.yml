@@ -10,10 +10,13 @@ services:
       # 컨테이너 안의 저장 위치는 고정한다. (.env 의 값과 무관)
       DATABASE_URL: file:/app/data/ccnc.db
       UPLOAD_DIR: /app/data/uploads
+      # DB 백업 위치. 시작할 때와 하루 한 번 자동 백업되며, 아래 ./backups 로 PC 에 바로 저장된다. (최근 30개 유지)
+      BACKUP_DIR: /app/backups
     ports:
       - "${WEB_PORT:-3000}:3000"
     volumes:
       - ccnc-data:/app/data
+      - ./backups:/app/backups
 
 volumes:
   ccnc-data:
