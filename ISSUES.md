@@ -25,6 +25,10 @@
 - Docker 시작 스크립트: 마이그레이션 전 `start` 백업, 실행 중 `BACKUP_INTERVAL`초(기본 하루)마다 `daily` 백업. 실패해도 서버는 계속 실행
 - `docker-compose.yml`: `BACKUP_DIR=/app/backups` 와 `./backups:/app/backups` 연결 → 백업이 PC 의 `./backups` 폴더에 바로 생김 (`.gitignore`·`.dockerignore` 제외)
 
+**변경**
+
+- `.gitignore`: `data/` 안은 `.gitkeep` 만 남기고 모두 무시 (전에는 `*.db`·`uploads/` 만 무시해서 `uploads-backup-*.tgz` 같은 백업 파일이 git 에 잡혔음)
+
 **배경**
 
 - 새 PC 로 옮기면서 볼륨 안의 DB 를 가져오지 못해 2026-12-07 백업으로 되돌린 일이 있었음. 업로드 파일 백업은 TECH-010 으로 남김
