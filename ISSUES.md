@@ -17,6 +17,18 @@
 
 ## 변경 이력
 
+### 2026-12-11 — Docker DB 자동 백업을 PC 폴더(./backups)에 저장
+
+**추가**
+
+- `scripts/backup-db.mjs`: DB 를 `VACUUM INTO` 로 `BACKUP_DIR/ccnc-YYYYMMDD-HHmmss-이름표.db`(한국 시간)에 백업하고, 자동 백업은 최근 `BACKUP_KEEP`개(기본 30)만 유지
+- Docker 시작 스크립트: 마이그레이션 전 `start` 백업, 실행 중 `BACKUP_INTERVAL`초(기본 하루)마다 `daily` 백업. 실패해도 서버는 계속 실행
+- `docker-compose.yml`: `BACKUP_DIR=/app/backups` 와 `./backups:/app/backups` 연결 → 백업이 PC 의 `./backups` 폴더에 바로 생김 (`.gitignore`·`.dockerignore` 제외)
+
+**배경**
+
+- 새 PC 로 옮기면서 볼륨 안의 DB 를 가져오지 못해 2026-12-07 백업으로 되돌린 일이 있었음. 업로드 파일 백업은 TECH-010 으로 남김
+
 ### 2026-12-07 — 센터소개 > 관련 사이트 페이지 추가, 관련 사이트 소개 입력
 
 **추가**
