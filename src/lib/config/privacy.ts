@@ -27,9 +27,28 @@ export const privacyPolicy = {
 
   /** 개인정보 처리 위탁 — 수탁자(업체명)가 정해지지 않은 업무는 null */
   processors: [
-    { work: "홈페이지 서버 운영·유지보수", company: null as string | null },
+    {
+      work: "홈페이지 서버 호스팅(서버 및 데이터 보관)",
+      company: "카페24(주)" as string | null,
+    },
     { work: "문의 답변 알림 전자우편 발송", company: null as string | null },
   ],
+
+  /**
+   * 개인정보의 국외 이전 — 「개인정보 보호법」 제28조의8 제2항 고지 사항.
+   * 운영 서버(카페24 이지업 서버호스팅)는 상품 안내에 "일본에 위치한 서버를 기반으로 제공"으로
+   * 명시되어 있어(2026-12-15 확인, 도시는 공개되지 않음) 홈페이지에 저장되는 개인정보가 일본에 보관된다.
+   * 연락처는 카페24 개인정보처리방침의 개인정보보호팀 연락처.
+   */
+  overseasTransfer: {
+    recipient: "카페24(주)",
+    recipientContact: "개인정보보호팀 1588-3284, privacy@cafe24corp.com",
+    country: "일본",
+    items: "제2조의 문의 게시판·홈페이지 관리자 처리 항목 전부",
+    timing: "문의 작성 등 홈페이지 이용 시점에 정보통신망을 통하여 전송하여 서버에 보관",
+    purpose: "홈페이지 서버 호스팅(서버 및 데이터 보관)",
+    retention: "제2조의 보유 기간 또는 위탁계약 종료 시까지",
+  },
 } as const;
 
 /** 문의 작성 화면 동의 문구 — 처리방침과 같은 내용을 짧게 보여 준다 */
@@ -37,4 +56,10 @@ export const inquiryConsent = {
   items: "이름, 이메일, 연락처(선택), 비공개 문의 비밀번호(암호화 저장)",
   purpose: "문의 접수, 본인 확인, 답변 및 답변 알림 전자우편 발송",
   retention: privacyPolicy.inquiryRetention,
+} as const;
+
+/** 문의 작성 화면 국외 이전 동의 문구 — 처리방침 국외 이전 조항과 같은 값을 쓴다 */
+export const inquiryOverseasConsent = {
+  ...privacyPolicy.overseasTransfer,
+  items: inquiryConsent.items,
 } as const;

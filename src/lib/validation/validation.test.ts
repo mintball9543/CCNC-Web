@@ -67,6 +67,7 @@ describe("inquirySchema", () => {
     email: "hong@example.com",
     password: "1234",
     privacyConsent: "on",
+    overseasConsent: "on",
   };
 
   it("정상 입력", () => {
@@ -75,6 +76,12 @@ describe("inquirySchema", () => {
 
   it("개인정보 동의 필수", () => {
     const { privacyConsent: _omit, ...rest } = base;
+    void _omit;
+    expect(inquirySchema.safeParse(rest).success).toBe(false);
+  });
+
+  it("국외 이전 동의 필수", () => {
+    const { overseasConsent: _omit, ...rest } = base;
     void _omit;
     expect(inquirySchema.safeParse(rest).success).toBe(false);
   });
