@@ -31,6 +31,11 @@ export const inquirySchema = z
       (v) => v,
       "개인정보 수집·이용에 동의해야 문의를 등록할 수 있습니다.",
     ),
+    /** 서버가 일본(카페24)에 있어 국외 이전 동의를 따로 받는다 (개인정보 보호법 제28조의8) */
+    overseasConsent: checkbox.refine(
+      (v) => v,
+      "개인정보 국외 이전에 동의해야 문의를 등록할 수 있습니다.",
+    ),
     /** 스팸 방지용 숨김 필드 — 값이 있으면 봇으로 간주 */
     website: z.string().max(0).optional().or(z.literal("")),
   })

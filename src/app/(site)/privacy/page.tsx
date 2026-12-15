@@ -17,6 +17,7 @@ export const metadata: Metadata = {
  */
 
 const ORG = siteConfig.name;
+const o = p.overseasTransfer;
 
 /** 센터가 아직 정하지 않은 값 — 공개 전에 src/lib/config/privacy.ts 에서 채운다 */
 function Value({ value, label }: { value: string | null; label: string }) {
@@ -33,6 +34,7 @@ const SECTIONS = [
   { id: "items", title: "처리하는 개인정보 항목 및 보유 기간" },
   { id: "third-party", title: "개인정보의 제3자 제공" },
   { id: "processor", title: "개인정보 처리업무의 위탁" },
+  { id: "overseas", title: "개인정보의 국외 이전" },
   { id: "destruction", title: "개인정보의 파기 절차 및 방법" },
   { id: "rights", title: "정보주체와 법정대리인의 권리·의무 및 행사 방법" },
   { id: "safety", title: "개인정보의 안전성 확보 조치" },
@@ -81,6 +83,11 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
       </table>
     </div>
   );
+}
+
+/** 조 번호 — 조항이 추가돼도 본문의 "제N조" 참조가 맞도록 SECTIONS 순서로 계산 */
+function articleNo(id: (typeof SECTIONS)[number]["id"]) {
+  return `제${SECTIONS.findIndex((s) => s.id === id) + 1}조`;
 }
 
 const ol = "list-decimal space-y-1.5 pl-5";
@@ -232,6 +239,38 @@ export default async function Page() {
         <Section index={4}>
           <ol className={ol}>
             <li>
+              센터 홈페이지 서버는 {o.recipient}의 서버호스팅 서비스를 이용하며, 이 서버는{" "}
+              {o.country}에 있습니다. 이에 따라 홈페이지에 입력·저장되는 개인정보는 「개인정보
+              보호법」 제28조의8에 따라 다음과 같이 국외로 이전되어 보관됩니다.
+            </li>
+          </ol>
+          <Table
+            head={["구분", "내용"]}
+            rows={[
+              ["이전받는 자 (연락처)", `${o.recipient} (${o.recipientContact})`],
+              ["이전되는 국가", o.country],
+              ["이전되는 개인정보 항목", o.items],
+              ["이전 일시 및 방법", o.timing],
+              ["이전받는 자의 이용 목적", o.purpose],
+              ["이전받는 자의 보유·이용 기간", o.retention],
+            ]}
+          />
+          <ol className={ol} start={2}>
+            <li>
+              센터는 이전받는 자가 서버와 데이터를 보관하는 목적 외로 개인정보를 처리하지 않도록
+              {articleNo("processor")} 제2항에 따라 관리·감독합니다.
+            </li>
+            <li>
+              정보주체는 개인정보의 국외 이전을 거부할 수 있습니다. 문의 게시판은 국외 이전에 동의한
+              경우에만 이용할 수 있으며, 동의하지 않는 경우 {articleNo("officer")}의
+              전화·전자우편으로 문의하실 수 있습니다.
+            </li>
+          </ol>
+        </Section>
+
+        <Section index={5}>
+          <ol className={ol}>
+            <li>
               센터는 개인정보 보유 기간의 경과, 처리 목적 달성 등 개인정보가 불필요하게 되었을
               때에는 지체 없이 해당 개인정보를 파기합니다.
             </li>
@@ -253,7 +292,7 @@ export default async function Page() {
           </ol>
         </Section>
 
-        <Section index={5}>
+        <Section index={6}>
           <ol className={ol}>
             <li>
               정보주체는 센터에 대해 언제든지 개인정보 열람·정정·삭제·처리정지 요구 및 동의 철회
@@ -285,7 +324,7 @@ export default async function Page() {
           </ol>
         </Section>
 
-        <Section index={6}>
+        <Section index={7}>
           <p>센터는 개인정보의 안전성 확보를 위해 다음과 같은 조치를 하고 있습니다.</p>
           <ol className={ol}>
             <li>관리적 조치: 개인정보 취급자 최소화, 내부관리계획 수립·시행</li>
@@ -298,7 +337,7 @@ export default async function Page() {
           </ol>
         </Section>
 
-        <Section index={7}>
+        <Section index={8}>
           <ol className={ol}>
             <li>
               센터 홈페이지는 이용자를 식별하거나 맞춤형 광고를 하기 위한 쿠키, 외부 방문 분석
@@ -337,13 +376,13 @@ export default async function Page() {
             <li>
               정보주체는 웹 브라우저 설정(예: 설정 &gt; 개인정보 및 보안 &gt; 쿠키 및 기타 사이트
               데이터)에서 쿠키 저장을 거부하거나 삭제할 수 있습니다. 쿠키 저장을 거부하거나 삭제하면
-              공개 문의를 작성한 브라우저에서 해당 문의를 수정·삭제할 수 없으며, 이 경우 제9조의
-              연락처로 요청하시기 바랍니다.
+              공개 문의를 작성한 브라우저에서 해당 문의를 수정·삭제할 수 없으며, 이 경우{" "}
+              {articleNo("officer")}의 연락처로 요청하시기 바랍니다.
             </li>
           </ol>
         </Section>
 
-        <Section index={8}>
+        <Section index={9}>
           <p>
             개인정보 처리에 관한 업무는 {ORG}가 총괄하여 책임집니다. 개인정보 처리와 관련한 문의,
             불만 처리, 피해 구제와 「개인정보 보호법」 제35조에 따른 개인정보 열람 청구 등은 아래
@@ -377,7 +416,7 @@ export default async function Page() {
           </p>
         </Section>
 
-        <Section index={9}>
+        <Section index={10}>
           <ol className={ol}>
             <li>
               정보주체는 개인정보침해로 인한 구제를 받기 위하여 개인정보분쟁조정위원회,
@@ -401,7 +440,7 @@ export default async function Page() {
           </ol>
         </Section>
 
-        <Section index={10}>
+        <Section index={11}>
           <p>
             이 개인정보처리방침은 <Value value={p.effectiveDate} label="시행일" />
             부터 적용됩니다. 내용이 추가·삭제 또는 수정되는 경우에는 시행 전에 홈페이지를 통하여

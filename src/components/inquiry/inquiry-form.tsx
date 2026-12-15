@@ -9,7 +9,7 @@ import { Fresh } from "@/components/ui/fresh";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { createInquiryAction } from "@/lib/actions/inquiry.actions";
 import { initialActionState } from "@/types";
-import { inquiryConsent } from "@/lib/config/privacy";
+import { inquiryConsent, inquiryOverseasConsent as oc } from "@/lib/config/privacy";
 
 function InquiryFormInner() {
   const [state, action] = useActionState(createInquiryAction, initialActionState);
@@ -120,6 +120,34 @@ function InquiryFormInner() {
         </p>
         <Checkbox name="privacyConsent" label="위 내용에 동의합니다." />
         {err("privacyConsent")?.map((e) => (
+          <p key={e} className="text-xs text-danger" role="alert">
+            {e}
+          </p>
+        ))}
+      </fieldset>
+
+      <fieldset className="space-y-2 rounded-xl border border-border p-4 text-sm">
+        <legend className="px-1 font-medium">개인정보 국외 이전 동의 (필수)</legend>
+        <p className="text-muted-foreground">
+          센터 홈페이지 서버가 {oc.country}에 있어, 입력하신 개인정보가 다음과 같이 국외로 이전되어
+          보관됩니다.
+        </p>
+        <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+          <li>
+            이전받는 자: {oc.recipient} ({oc.recipientContact})
+          </li>
+          <li>이전 국가: {oc.country}</li>
+          <li>이전 항목: {oc.items}</li>
+          <li>이전 일시·방법: {oc.timing}</li>
+          <li>이용 목적: {oc.purpose}</li>
+          <li>보유 기간: {oc.retention}</li>
+          <li>
+            동의를 거부할 수 있으며, 거부하면 문의를 등록할 수 없습니다. 전화·전자우편으로도 문의할
+            수 있습니다.
+          </li>
+        </ul>
+        <Checkbox name="overseasConsent" label="위 내용에 동의합니다." />
+        {err("overseasConsent")?.map((e) => (
           <p key={e} className="text-xs text-danger" role="alert">
             {e}
           </p>
