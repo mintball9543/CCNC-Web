@@ -31,24 +31,44 @@ export const privacyPolicy = {
       work: "홈페이지 서버 호스팅(서버 및 데이터 보관)",
       company: "카페24(주)" as string | null,
     },
-    { work: "문의 답변 알림 전자우편 발송", company: null as string | null },
+    {
+      work: "문의 답변 알림 전자우편 발송",
+      company: "Mailgun Technologies, Inc." as string | null,
+    },
   ],
 
   /**
-   * 개인정보의 국외 이전 — 「개인정보 보호법」 제28조의8 제2항 고지 사항.
-   * 운영 서버(카페24 이지업 서버호스팅)는 상품 안내에 "일본에 위치한 서버를 기반으로 제공"으로
-   * 명시되어 있어(2026-12-15 확인, 도시는 공개되지 않음) 홈페이지에 저장되는 개인정보가 일본에 보관된다.
-   * 연락처는 카페24 개인정보처리방침의 개인정보보호팀 연락처.
+   * 개인정보의 국외 이전 — 「개인정보 보호법」 제28조의8 제2항 고지 사항. 이전받는 자마다 한 항목.
+   * - 카페24: 이지업 서버호스팅 상품 안내에 "일본에 위치한 서버를 기반으로 제공"으로 명시
+   *   (2026-12-15 확인, 도시 비공개). 연락처는 카페24 개인정보처리방침의 개인정보보호팀.
+   * - Mailgun: 운영 .env 의 SMTP_HOST=smtp.mailgun.org → 미국(US) 리전(EU 는 smtp.eu.mailgun.org).
+   *   연락처는 Mailgun 개인정보처리방침의 Sinch 그룹 개인정보보호책임자(DPO) 주소. 리전을 바꾸면 country 도 고칠 것.
    */
-  overseasTransfer: {
-    recipient: "카페24(주)",
-    recipientContact: "개인정보보호팀 1588-3284, privacy@cafe24corp.com",
-    country: "일본",
-    items: "제2조의 문의 게시판·홈페이지 관리자 처리 항목 전부",
-    timing: "문의 작성 등 홈페이지 이용 시점에 정보통신망을 통하여 전송하여 서버에 보관",
-    purpose: "홈페이지 서버 호스팅(서버 및 데이터 보관)",
-    retention: "제2조의 보유 기간 또는 위탁계약 종료 시까지",
-  },
+  overseasTransfers: [
+    {
+      recipient: "카페24(주)",
+      recipientContact: "개인정보보호팀 1588-3284, privacy@cafe24corp.com",
+      country: "일본",
+      items: "제2조의 문의 게시판·홈페이지 관리자 처리 항목 전부",
+      timing: "문의 작성 등 홈페이지 이용 시점에 정보통신망을 통하여 전송하여 서버에 보관",
+      purpose: "홈페이지 서버 호스팅(서버 및 데이터 보관)",
+      retention: "제2조의 보유 기간 또는 위탁계약 종료 시까지",
+    },
+    {
+      recipient: "Mailgun Technologies, Inc.",
+      recipientContact: "dpo@sinch.com",
+      country: "미국",
+      items: "문의 작성자 이름·이메일, 문의 제목, 답변 내용",
+      timing: "문의에 답변이 등록될 때 정보통신망을 통하여 전송",
+      purpose: "문의 답변 알림 전자우편 발송",
+      // Free 요금제 기준(2026-12-15 사용자가 대시보드에서 본문 보관 안 함 확인): 본문 0일, 로그·Events API 1일.
+      // 요금제를 바꾸면 보관 기간이 달라지므로 이 문구도 고칠 것.
+      // 반송·스팸 신고 주소(Suppressions: Bounces·Complaints)는 기한 없이 남아 끌 수 없음 →
+      // 관리자가 매월 대시보드 Send > Sending > Suppressions 에서 삭제 (2026-12-15 결정)
+      retention:
+        "메일 본문은 보관하지 않으며, 발송 기록(받는 사람·제목)은 발송 후 1일간 보관 후 삭제. 다만 반송·스팸 신고된 주소는 재발송 방지를 위해 Mailgun 발송 차단 목록에 보관하며, 센터가 매월 삭제",
+    },
+  ],
 } as const;
 
 /** 문의 작성 화면 동의 문구 — 처리방침과 같은 내용을 짧게 보여 준다 */
@@ -58,8 +78,5 @@ export const inquiryConsent = {
   retention: privacyPolicy.inquiryRetention,
 } as const;
 
-/** 문의 작성 화면 국외 이전 동의 문구 — 처리방침 국외 이전 조항과 같은 값을 쓴다 */
-export const inquiryOverseasConsent = {
-  ...privacyPolicy.overseasTransfer,
-  items: inquiryConsent.items,
-} as const;
+/** 문의 작성 화면 국외 이전 안내 — 처리방침 국외 이전 조항과 같은 값을 쓴다 */
+export const inquiryOverseasConsent = privacyPolicy.overseasTransfers;

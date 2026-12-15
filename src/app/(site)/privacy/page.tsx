@@ -17,7 +17,7 @@ export const metadata: Metadata = {
  */
 
 const ORG = siteConfig.name;
-const o = p.overseasTransfer;
+const transfers = p.overseasTransfers;
 
 /** 센터가 아직 정하지 않은 값 — 공개 전에 src/lib/config/privacy.ts 에서 채운다 */
 function Value({ value, label }: { value: string | null; label: string }) {
@@ -239,25 +239,28 @@ export default async function Page() {
         <Section index={4}>
           <ol className={ol}>
             <li>
-              센터 홈페이지 서버는 {o.recipient}의 서버호스팅 서비스를 이용하며, 이 서버는{" "}
-              {o.country}에 있습니다. 이에 따라 홈페이지에 입력·저장되는 개인정보는 「개인정보
-              보호법」 제28조의8에 따라 다음과 같이 국외로 이전되어 보관됩니다.
+              센터는 홈페이지 서버 호스팅과 문의 답변 알림 전자우편 발송에 국외 사업자의 서비스를
+              이용합니다. 이에 따라 개인정보는 「개인정보 보호법」 제28조의8에 따라 다음과 같이
+              국외로 이전됩니다.
             </li>
           </ol>
           <Table
-            head={["구분", "내용"]}
+            head={["구분", ...transfers.map((t) => t.recipient)]}
             rows={[
-              ["이전받는 자 (연락처)", `${o.recipient} (${o.recipientContact})`],
-              ["이전되는 국가", o.country],
-              ["이전되는 개인정보 항목", o.items],
-              ["이전 일시 및 방법", o.timing],
-              ["이전받는 자의 이용 목적", o.purpose],
-              ["이전받는 자의 보유·이용 기간", o.retention],
+              [
+                "이전받는 자 (연락처)",
+                ...transfers.map((t) => `${t.recipient} (${t.recipientContact})`),
+              ],
+              ["이전되는 국가", ...transfers.map((t) => t.country)],
+              ["이전되는 개인정보 항목", ...transfers.map((t) => t.items)],
+              ["이전 일시 및 방법", ...transfers.map((t) => t.timing)],
+              ["이전받는 자의 이용 목적", ...transfers.map((t) => t.purpose)],
+              ["이전받는 자의 보유·이용 기간", ...transfers.map((t) => t.retention)],
             ]}
           />
           <ol className={ol} start={2}>
             <li>
-              센터는 이전받는 자가 서버와 데이터를 보관하는 목적 외로 개인정보를 처리하지 않도록
+              센터는 이전받는 자가 위 이용 목적 외로 개인정보를 처리하지 않도록
               {articleNo("processor")} 제2항에 따라 관리·감독합니다.
             </li>
             <li>
