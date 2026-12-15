@@ -21,7 +21,7 @@
 
 **변경**
 
-- `src/lib/config/privacy.ts`: 문의 답변 알림 메일 수탁자 = Mailgun Technologies, Inc. (마지막 미정 값). 국외 이전을 `overseasTransfers` 배열로 바꿔 카페24(일본)·Mailgun(미국, 운영 SMTP_HOST=smtp.mailgun.org) 두 곳 고지. Mailgun 연락처는 Mailgun 개인정보처리방침의 DPO 주소(dpo@sinch.com). 보유 기간은 Free 요금제 기준(본문 보관 안 함, 발송 기록 1일)
+- `src/lib/config/privacy.ts`: 문의 답변 알림 메일 수탁자 = Mailgun Technologies, Inc. (마지막 미정 값). 국외 이전을 `overseasTransfers` 배열로 바꿔 카페24(일본)·Mailgun(미국, 운영 SMTP_HOST=smtp.mailgun.org) 두 곳 고지. Mailgun 연락처는 Mailgun 개인정보처리방침의 DPO 주소(dpo@sinch.com). 보유 기간은 Free 요금제 기준(본문 보관 안 함, 발송 기록 1일). 반송·스팸 신고 주소는 Mailgun 발송 차단 목록에 남으므로 센터가 매월 삭제한다고 명시(TECH-019)
 - `/privacy` 국외 이전 조항: 이전받는 자별 열로 표 구성
 - 문의 작성 화면 국외 이전 동의 안내에 "답변 알림 메일은 Mailgun(미국)을 통해 발송" 추가
 
@@ -882,6 +882,7 @@
 - [ ] **TECH-015 메일 보내는 계정** — 현재 Gmail 계정으로 발송되어 받는 사람에게 그 Gmail 주소가 보임. 기관 메일 서버(또는 no-reply 계정)의 SMTP 정보로 바꾸거나 Gmail '다른 주소에서 메일 보내기'에 기관 주소 등록 (`npm run env:check` 로 확인)
 - [ ] **TECH-017 네이버 지도 주소 검색 허용** — Maps Application 에 Geocoding 선택(또는 좌표 지정). 운영 도메인을 Web 서비스 URL 에 등록
 - [ ] **TECH-018 보안 헤더 보강** — 운영 도메인(HTTPS) 확정 후 HSTS(Strict-Transport-Security), 콘텐츠 보안 정책(CSP: 네이버 지도·Next.js 인라인 스크립트 허용 범위 확인 필요) 적용. 관리자 로그아웃은 쿠키 삭제 방식이라 이미 복사된 세션 토큰은 최대 8시간 유효(비밀번호 변경 시에는 즉시 무효)
+- [ ] **TECH-019 Mailgun 발송 차단 목록 매월 삭제** — 반송·스팸 신고된 주소가 Mailgun Suppressions(Bounces·Complaints)에 기한 없이 남음(끌 수 없음). 처리방침에 '센터가 매월 삭제'로 고지했으므로 매월 대시보드 Send > Sending > Suppressions 에서 비울 것. 필요 시 Mailgun API 키로 자동 삭제 구현 검토
 - [ ] **TECH-016 방문자 통계 고지** — 방문자 구분에 IP·브라우저 정보를 하루 동안 해시로만 사용(원래 값 미저장). 내부 판단에 따라 개인정보처리방침에 반영 여부 결정 (CONTENT-011)
 - [ ] **TECH-011 메뉴 숨김 반영 지연** — 직접 주소 접근 차단은 proxy 가 5초 단위로 설정을 다시 읽으므로 최대 5초 늦게 반영 (메뉴 화면 반영은 즉시)
 
