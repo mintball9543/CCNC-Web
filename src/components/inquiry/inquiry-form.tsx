@@ -135,7 +135,8 @@ function InquiryFormInner() {
         <div className="space-y-2">
           <p className="font-medium">개인정보 국외 이전 동의</p>
           <p className="text-muted-foreground">
-            입력하신 정보는 홈페이지 서버({oc.recipient}, {oc.country})에 보관됩니다.
+            입력하신 정보는 홈페이지 서버({oc[0].recipient}, {oc[0].country})에 보관되고, 답변 알림
+            메일은 {oc[1].recipient}({oc[1].country})를 통해 발송됩니다.
           </p>
           <Checkbox
             name="overseasConsent"
