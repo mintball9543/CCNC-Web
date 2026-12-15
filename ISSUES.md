@@ -21,7 +21,7 @@
 
 **변경**
 
-- `src/lib/config/privacy.ts`: 문의 답변 알림 메일 수탁자 = Mailgun Technologies, Inc. (마지막 미정 값). 국외 이전을 `overseasTransfers` 배열로 바꿔 카페24(일본)·Mailgun(미국, 운영 SMTP_HOST=smtp.mailgun.org) 두 곳 고지. Mailgun 연락처는 Mailgun 개인정보처리방침의 DPO 주소(dpo@sinch.com). 보유 기간은 Free 요금제 기준(본문 보관 0일, 발송 기록 1일)
+- `src/lib/config/privacy.ts`: 문의 답변 알림 메일 수탁자 = Mailgun Technologies, Inc. (마지막 미정 값). 국외 이전을 `overseasTransfers` 배열로 바꿔 카페24(일본)·Mailgun(미국, 운영 SMTP_HOST=smtp.mailgun.org) 두 곳 고지. Mailgun 연락처는 Mailgun 개인정보처리방침의 DPO 주소(dpo@sinch.com). 보유 기간은 Free 요금제 기준(본문·발송 기록 최대 1일)
 - `/privacy` 국외 이전 조항: 이전받는 자별 열로 표 구성
 - 문의 작성 화면 국외 이전 동의 안내에 "답변 알림 메일은 Mailgun(미국)을 통해 발송" 추가
 
