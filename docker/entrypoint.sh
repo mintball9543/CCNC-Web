@@ -46,4 +46,15 @@ if [ -n "$BACKUP_DIR" ]; then
   ) &
 fi
 
+# Mailgun 발송 차단 목록(반송·스팸 신고 주소)을 매월 한 번 비운다. (처리방침 고지, ISSUES.md TECH-019)
+# 시작할 때와 하루 한 번 확인해 이번 달에 아직 안 비웠을 때만 실행한다. 키가 없으면 아무것도 하지 않는다.
+if [ -n "$MAILGUN_API_KEY" ]; then
+  node scripts/purge-mailgun-suppressions.mjs --if-due || echo "! Mailgun 차단 목록 정리 실패 (내일 다시 시도)"
+  (
+    while sleep 86400; do
+      node scripts/purge-mailgun-suppressions.mjs --if-due || echo "! Mailgun 차단 목록 정리 실패 (내일 다시 시도)"
+    done
+  ) &
+fi
+
 exec "$@"
