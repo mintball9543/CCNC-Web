@@ -14,6 +14,7 @@ import { inquiryConsent, inquiryOverseasConsent as oc } from "@/lib/config/priva
 function InquiryFormInner() {
   const [state, action] = useActionState(createInquiryAction, initialActionState);
   const [isPrivate, setIsPrivate] = useState(true);
+  const [consents, setConsents] = useState({ privacy: false, overseas: false });
   const err = (name: string) => state.fieldErrors?.[name];
 
   return (
@@ -97,61 +98,66 @@ function InquiryFormInner() {
         </Field>
       </fieldset>
 
-      <fieldset className="space-y-2 rounded-xl border border-border p-4 text-sm">
-        <legend className="px-1 font-medium">개인정보 수집·이용 동의 (필수)</legend>
-        <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-          <li>수집 항목: {inquiryConsent.items}</li>
-          <li>수집 목적: {inquiryConsent.purpose}</li>
-          <li>
-            보유 기간: {inquiryConsent.retention ?? "개인정보처리방침에 따름 (확정 후 게시)"}{" "}
-            (기간이 지나면 작성자 정보만 파기하고 문의 내용은 기록으로 보존)
-          </li>
-          <li>
-            동의를 거부할 수 있으며, 거부하면 문의를 등록할 수 없습니다. 전화·전자우편으로도 문의할
-            수 있습니다.
-          </li>
-        </ul>
+      <fieldset className="space-y-4 rounded-xl border border-border p-4 text-sm">
+        <legend className="px-1 font-medium">개인정보 동의 (필수)</legend>
+        {/* 모두 동의 — 이름이 없어 전송되지 않고 두 동의 칸만 함께 바꾼다. 동의는 법상 항목별로
+            따로 받아야 하므로(개인정보 보호법 제22조 제1항, 제28조의8 제1항) 두 칸은 그대로 둔다 */}
+        <Checkbox
+          label={<strong>모두 동의합니다.</strong>}
+          checked={consents.privacy && consents.overseas}
+          onChange={(e) => setConsents({ privacy: e.target.checked, overseas: e.target.checked })}
+          className="w-full border-b border-border pb-3"
+        />
+
+        <div className="space-y-2">
+          <p className="font-medium">개인정보 수집·이용 동의</p>
+          <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+            <li>수집 항목: {inquiryConsent.items}</li>
+            <li>수집 목적: {inquiryConsent.purpose}</li>
+            <li>
+              보유 기간: {inquiryConsent.retention ?? "개인정보처리방침에 따름 (확정 후 게시)"}{" "}
+              (기간이 지나면 작성자 정보만 파기하고 문의 내용은 기록으로 보존)
+            </li>
+          </ul>
+          <Checkbox
+            name="privacyConsent"
+            label="개인정보 수집·이용에 동의합니다."
+            checked={consents.privacy}
+            onChange={(e) => setConsents((c) => ({ ...c, privacy: e.target.checked }))}
+          />
+          {err("privacyConsent")?.map((e) => (
+            <p key={e} className="text-xs text-danger" role="alert">
+              {e}
+            </p>
+          ))}
+        </div>
+
+        <div className="space-y-2">
+          <p className="font-medium">개인정보 국외 이전 동의</p>
+          <p className="text-muted-foreground">
+            입력하신 정보는 홈페이지 서버({oc.recipient}, {oc.country})에 보관됩니다.
+          </p>
+          <Checkbox
+            name="overseasConsent"
+            label="개인정보 국외 이전에 동의합니다."
+            checked={consents.overseas}
+            onChange={(e) => setConsents((c) => ({ ...c, overseas: e.target.checked }))}
+          />
+          {err("overseasConsent")?.map((e) => (
+            <p key={e} className="text-xs text-danger" role="alert">
+              {e}
+            </p>
+          ))}
+        </div>
+
         <p className="text-muted-foreground">
+          동의를 거부할 수 있으며, 거부하면 문의를 등록할 수 없습니다(전화·전자우편 문의는 가능).
           자세한 내용은{" "}
           <Link href="/privacy" className="text-primary underline">
             개인정보처리방침
           </Link>
           을 확인하세요.
         </p>
-        <Checkbox name="privacyConsent" label="위 내용에 동의합니다." />
-        {err("privacyConsent")?.map((e) => (
-          <p key={e} className="text-xs text-danger" role="alert">
-            {e}
-          </p>
-        ))}
-      </fieldset>
-
-      <fieldset className="space-y-2 rounded-xl border border-border p-4 text-sm">
-        <legend className="px-1 font-medium">개인정보 국외 이전 동의 (필수)</legend>
-        <p className="text-muted-foreground">
-          센터 홈페이지 서버가 {oc.country}에 있어, 입력하신 개인정보가 다음과 같이 국외로 이전되어
-          보관됩니다.
-        </p>
-        <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-          <li>
-            이전받는 자: {oc.recipient} ({oc.recipientContact})
-          </li>
-          <li>이전 국가: {oc.country}</li>
-          <li>이전 항목: {oc.items}</li>
-          <li>이전 일시·방법: {oc.timing}</li>
-          <li>이용 목적: {oc.purpose}</li>
-          <li>보유 기간: {oc.retention}</li>
-          <li>
-            동의를 거부할 수 있으며, 거부하면 문의를 등록할 수 없습니다. 전화·전자우편으로도 문의할
-            수 있습니다.
-          </li>
-        </ul>
-        <Checkbox name="overseasConsent" label="위 내용에 동의합니다." />
-        {err("overseasConsent")?.map((e) => (
-          <p key={e} className="text-xs text-danger" role="alert">
-            {e}
-          </p>
-        ))}
       </fieldset>
 
       <div className="flex justify-end gap-2">
