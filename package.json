@@ -18,7 +18,8 @@
     "db:studio": "drizzle-kit studio",
     "predev": "node scripts/check-deps.mjs",
     "env:check": "tsx scripts/env-check.ts",
-    "admin:password": "tsx scripts/admin-password.ts"
+    "admin:password": "tsx scripts/admin-password.ts",
+    "mail:purge": "node scripts/purge-mailgun-suppressions.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

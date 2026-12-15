@@ -17,6 +17,14 @@
 
 ## 변경 이력
 
+### 2026-12-15 — Mailgun 발송 차단 목록 매월 자동 삭제
+
+**추가**
+
+- `scripts/purge-mailgun-suppressions.mjs` (`npm run mail:purge`): Mailgun 도메인의 반송·스팸 신고·수신 거부 목록을 API(DELETE)로 비움. `--if-due` 면 이번 달(한국 시간)에 이미 비웠을 때 건너뜀, 마지막으로 비운 달은 DB 폴더의 `.mailgun-purged` 에 기록. 이메일 주소는 로그에 남기지 않음
+- Docker 시작 스크립트: `MAILGUN_API_KEY` 가 있으면 시작할 때와 하루 한 번 `--if-due` 로 실행 → 매월 한 번 비움(실패하면 다음 날 재시도)
+- `.env.example`: `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAILGUN_API_BASE`(기본 미국 리전)
+
 ### 2026-12-15 — 개인정보처리방침에 Mailgun(미국) 메일 발송 반영
 
 **변경**
@@ -882,7 +890,7 @@
 - [ ] **TECH-015 메일 보내는 계정** — 현재 Gmail 계정으로 발송되어 받는 사람에게 그 Gmail 주소가 보임. 기관 메일 서버(또는 no-reply 계정)의 SMTP 정보로 바꾸거나 Gmail '다른 주소에서 메일 보내기'에 기관 주소 등록 (`npm run env:check` 로 확인)
 - [ ] **TECH-017 네이버 지도 주소 검색 허용** — Maps Application 에 Geocoding 선택(또는 좌표 지정). 운영 도메인을 Web 서비스 URL 에 등록
 - [ ] **TECH-018 보안 헤더 보강** — 운영 도메인(HTTPS) 확정 후 HSTS(Strict-Transport-Security), 콘텐츠 보안 정책(CSP: 네이버 지도·Next.js 인라인 스크립트 허용 범위 확인 필요) 적용. 관리자 로그아웃은 쿠키 삭제 방식이라 이미 복사된 세션 토큰은 최대 8시간 유효(비밀번호 변경 시에는 즉시 무효)
-- [ ] **TECH-019 Mailgun 발송 차단 목록 매월 삭제** — 반송·스팸 신고된 주소가 Mailgun Suppressions(Bounces·Complaints)에 기한 없이 남음(끌 수 없음). 처리방침에 '센터가 매월 삭제'로 고지했으므로 매월 대시보드 Send > Sending > Suppressions 에서 비울 것. 필요 시 Mailgun API 키로 자동 삭제 구현 검토
+- [x] **TECH-019 Mailgun 발송 차단 목록 매월 삭제** (2026-12-15 자동화: Docker 가 매월 API 로 비움, `MAILGUN_API_KEY` 필요) — 반송·스팸 신고된 주소가 Mailgun Suppressions(Bounces·Complaints)에 기한 없이 남음(끌 수 없음). 처리방침에 '센터가 매월 삭제'로 고지했으므로 매월 대시보드 Send > Sending > Suppressions 에서 비울 것. 필요 시 Mailgun API 키로 자동 삭제 구현 검토
 - [ ] **TECH-016 방문자 통계 고지** — 방문자 구분에 IP·브라우저 정보를 하루 동안 해시로만 사용(원래 값 미저장). 내부 판단에 따라 개인정보처리방침에 반영 여부 결정 (CONTENT-011)
 - [ ] **TECH-011 메뉴 숨김 반영 지연** — 직접 주소 접근 차단은 proxy 가 5초 단위로 설정을 다시 읽으므로 최대 5초 늦게 반영 (메뉴 화면 반영은 즉시)
 
