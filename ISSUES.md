@@ -17,6 +17,13 @@
 
 ## 변경 이력
 
+### 2026-12-16 — 사진·첨부파일도 자동 백업
+
+**추가**
+
+- `scripts/backup-db.mjs`: DB 백업에 이어 `UPLOAD_DIR`(사진·첨부) 전체를 `BACKUP_DIR/ccnc-uploads-YYYYMMDD-HHmmss-이름표.tar.gz` 로 묶음. 크기가 커서 최근 `UPLOAD_BACKUP_KEEP`개(기본 7)만 유지(DB 는 그대로 30개). 한쪽이 실패해도 다른 쪽은 진행
+- README: 서버에서 백업 내려받기, 사진·첨부 되돌리는 방법
+
 ### 2026-12-15 — Mailgun 발송 차단 목록 매월 자동 삭제
 
 **추가**

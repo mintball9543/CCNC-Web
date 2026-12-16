@@ -63,10 +63,12 @@ docker compose down           # 중지 (데이터는 남음)
 - 포트를 바꾸려면 `.env` 에 `WEB_PORT=8080` 처럼 지정합니다.
 - 운영 모드라 관리자 로그인 쿠키는 HTTPS 전용입니다. `http://localhost` 는 브라우저가 예외로 허용하지만, 서버에 올릴 때는 Nginx 등으로 HTTPS 를 붙여야 로그인됩니다.
 - 기존 DB 를 넣으려면: `docker compose cp ./data/ccnc.db web:/app/data/ccnc.db` 후 `docker compose up -d --force-recreate web` (공개 페이지를 새 DB 로 다시 빌드하고, 복사한 파일의 소유자도 자동으로 맞춤). 업로드 사진도 쓰려면 `docker compose cp ./data/uploads/. web:/app/data/uploads/` 도 함께 실행
-- 백업(자동): 컨테이너가 시작할 때(마이그레이션 전)와 실행 중 하루에 한 번 DB 를 `ccnc-YYYYMMDD-HHmmss-start|daily.db` 로 백업합니다. 컨테이너의 `/app/backups` 가 PC 의 **`./backups` 폴더**와 연결되어 있어 백업 파일이 바로 PC 에 남고, 최근 30개만 유지합니다(`BACKUP_KEEP`, 주기는 `BACKUP_INTERVAL` 초로 조정). 업로드 사진(`/app/data/uploads`)은 포함되지 않습니다.
-- 백업(지금 바로): `docker compose exec web node scripts/backup-db.mjs manual` → `./backups/ccnc-…-manual.db`
-- 백업본으로 되돌리기: `docker compose cp ./backups/<파일>.db web:/app/data/ccnc.db` 후 `docker compose up -d --force-recreate web` (위 '기존 DB 를 넣으려면'과 같음)
-- DB 본체는 PC 의 `data/ccnc.db` 가 아니라 `ccnc-data` 볼륨 안에 있습니다. PC 를 옮길 때는 `./backups` 의 최신 파일을 가져가면 됩니다.
+- 백업(자동): 컨테이너가 시작할 때(마이그레이션 전)와 실행 중 하루에 한 번 DB 를 `ccnc-YYYYMMDD-HHmmss-start|daily.db` 로, 사진·첨부파일(`/app/data/uploads`) 전체를 `ccnc-uploads-YYYYMMDD-HHmmss-start|daily.tar.gz` 로 백업합니다. 컨테이너의 `/app/backups` 가 PC(서버)의 **`./backups` 폴더**와 연결되어 있어 백업 파일이 바로 남습니다. DB 는 최근 30개(`BACKUP_KEEP`), 업로드 묶음은 크기가 커서 최근 7개(`UPLOAD_BACKUP_KEEP`)만 유지합니다. 주기는 `BACKUP_INTERVAL` 초로 조정합니다.
+- 서버에서 내려받기: `./backups` 폴더에서 가장 최근의 `ccnc-*.db` 와 `ccnc-uploads-*.tar.gz` 두 파일을 받으면 됩니다(예: `scp 사용자@서버:~/CCNC-Web/backups/ccnc-uploads-…tar.gz .`, 또는 SFTP 프로그램).
+- 백업(지금 바로): `docker compose exec web node scripts/backup-db.mjs manual` → `./backups/ccnc-…-manual.db`, `./backups/ccnc-uploads-…-manual.tar.gz`
+- DB 되돌리기: `docker compose cp ./backups/<파일>.db web:/app/data/ccnc.db` 후 `docker compose up -d --force-recreate web` (위 '기존 DB 를 넣으려면'과 같음)
+- 사진·첨부 되돌리기: `tar -xzf ./backups/<파일>.tar.gz` 로 `uploads/` 폴더를 푼 뒤 `docker compose cp ./uploads/. web:/app/data/uploads/` 후 `docker compose restart web` (Windows 10 이상도 `tar` 명령이 있습니다)
+- DB 본체는 PC 의 `data/ccnc.db` 가 아니라 `ccnc-data` 볼륨 안에 있습니다. PC 를 옮길 때는 `./backups` 의 최신 DB 와 업로드 묶음을 가져가면 됩니다.
 
 ### 주요 스크립트
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# 컨테이너 시작 시: DB 백업 → DB 마이그레이션 → (최초 1회) 시드 → (컨테이너당 1회) 빌드 → 서버 실행
+# 컨테이너 시작 시: DB·업로드 백업 → DB 마이그레이션 → (최초 1회) 시드 → (컨테이너당 1회) 빌드 → 서버 실행
 set -e
 
 # root 로 시작하면 데이터 폴더 소유자를 node 로 맞춘 뒤 node 계정으로 다시 실행한다.
@@ -14,10 +14,10 @@ fi
 
 mkdir -p /app/data
 
-# 마이그레이션 전에 DB 를 백업한다. (BACKUP_DIR 이 PC 의 ./backups 와 연결되어 있으면 PC 에 바로 남는다)
+# 마이그레이션 전에 DB 와 업로드 파일(사진·첨부)을 백업한다. (BACKUP_DIR 이 PC 의 ./backups 와 연결되어 있으면 PC 에 바로 남는다)
 # 백업이 실패해도 서버는 띄운다.
 if [ -n "$BACKUP_DIR" ]; then
-  node scripts/backup-db.mjs start || echo "! DB 백업 실패 (서버는 계속 시작)"
+  node scripts/backup-db.mjs start || echo "! 백업 실패 (서버는 계속 시작)"
 fi
 
 echo "• 데이터베이스 마이그레이션"
@@ -41,7 +41,7 @@ fi
 if [ -n "$BACKUP_DIR" ]; then
   (
     while sleep "${BACKUP_INTERVAL:-86400}"; do
-      node scripts/backup-db.mjs daily || echo "! DB 백업 실패"
+      node scripts/backup-db.mjs daily || echo "! 백업 실패"
     done
   ) &
 fi
