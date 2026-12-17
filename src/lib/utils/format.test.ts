@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatDate,
   formatDateTime,
+  formatNumber,
   fromDateTimeLocalValue,
   maskName,
   toDateTimeLocalValue,
@@ -31,5 +32,13 @@ describe("date formatting (Asia/Seoul)", () => {
     expect(toDateTimeLocalValue(date)).toBe("2026-11-03T08:30");
     expect(fromDateTimeLocalValue("2026-11-03T08:30")?.toISOString()).toBe(date.toISOString());
     expect(fromDateTimeLocalValue("")).toBeNull();
+  });
+});
+
+describe("formatNumber", () => {
+  it("천 단위 구분, 소수 자릿수 고정", () => {
+    expect(formatNumber(1234567)).toBe("1,234,567");
+    expect(formatNumber(137.94, 1)).toBe("137.9");
+    expect(formatNumber(72, 1)).toBe("72.0");
   });
 });

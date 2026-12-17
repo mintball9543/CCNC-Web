@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ImageIcon } from "lucide-react";
 import { EmptyState } from "@/components/ui/feedback";
-import { formatDate } from "@/lib/utils/format";
+import { formatDate, formatNumber } from "@/lib/utils/format";
 import type { PostSummary } from "@/types";
 
 /** 사진 카드형 게시판 (센터소식 — 행사·활동 사진) */
@@ -43,7 +43,7 @@ export function PostGallery({
               <p className="mt-2 text-xs text-muted-foreground">
                 {formatDate(post.publishedAt)}
                 <span className="mx-1">·</span>
-                조회 {post.viewCount.toLocaleString()}
+                조회 {formatNumber(post.viewCount)}
               </p>
             </div>
           </Link>

@@ -2,6 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import type { z } from "zod";
 import { recordAudit } from "@/lib/audit/record";
 import { requireAdmin } from "@/lib/auth/guard";
 import { cacheTags } from "@/lib/cache/tags";
@@ -22,67 +23,147 @@ import {
   statSchema,
 } from "@/lib/validation/settings.schema";
 import type { ActionState, ChartDataset } from "@/types";
+import { formatNumber } from "@/lib/utils/format";
 
 /** 관리자 관리 콘텐츠: 조직도 · 도표 · 숫자로 보는 센터 · 메인 비주얼 · 관련 사이트 */
 
 const idOf = (raw: Record<string, string>) => (raw.id ? Number(raw.id) : null);
 const verb = (id: number | null) => (id ? "수정" : "등록");
 
+// ── 공통: 목록형 항목 저장·삭제 ──────────────────────────
+/** 감사 기록·캐시 갱신에 쓰는 항목 정보 */
+interface ItemKind {
+  /** 작업 기록 action 앞부분 (예: "org" → org.create / org.update / org.delete) */
+  action: string;
+  /** 작업 기록 대상 표 이름 (예: "org_members" → org_members:3) */
+  table: string;
+  /** 작업 기록 문구에 쓰는 이름 (예: "운영위원") */
+  noun: string;
+  tag: string;
+  /** 저장·삭제 뒤 이동할 목록 화면 (없으면 이동하지 않음) */
+  listPath?: string;
+}
+
+/** 폼 검증 → 저장 → 작업 기록 → 캐시 갱신 → 목록으로 이동 */
+async function saveItem<S extends z.ZodType>(
+  formData: FormData,
+  schema: S,
+  kind: ItemKind,
+  save: (id: number | null, data: z.output<S>) => Promise<void>,
+  describe: (data: z.output<S>) => string,
+): Promise<ActionState> {
+  await requireAdmin();
+  const raw = formDataToObject(formData);
+  const parsed = schema.safeParse(raw);
+  if (!parsed.success) return validationError(parsed.error, raw);
+  const id = idOf(raw);
+  await save(id, parsed.data);
+  await recordAudit({
+    action: `${kind.action}.${id ? "update" : "create"}`,
+    target: id ? `${kind.table}:${id}` : null,
+    summary: `${kind.noun} ${verb(id)}: ${describe(parsed.data)}`,
+  });
+  updateTag(kind.tag);
+  if (kind.listPath) redirect(kind.listPath);
+  return { ok: true, message: "저장했습니다." };
+}
+
+/** 항목이 있으면 삭제 → 작업 기록 → 캐시 갱신 → 목록으로 이동 */
+async function deleteItem<T>(
+  id: number,
+  kind: ItemKind,
+  find: (id: number) => Promise<T | null>,
+  remove: (id: number) => Promise<void>,
+  describe: (item: T) => string,
+): Promise<void> {
+  await requireAdmin();
+  const item = await find(id);
+  if (item) {
+    await remove(id);
+    await recordAudit({
+      action: `${kind.action}.delete`,
+      target: `${kind.table}:${id}`,
+      summary: `${kind.noun} 삭제: ${describe(item)}`,
+    });
+  }
+  updateTag(kind.tag);
+  if (kind.listPath) redirect(kind.listPath);
+}
+
 // ── 조직도 ──────────────────────────────────────────────
+const ORG: ItemKind = {
+  action: "org",
+  table: "org_members",
+  noun: "조직도 구성원",
+  tag: cacheTags.org,
+  listPath: "/admin/organization",
+};
+
 export async function saveOrgMemberAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  await requireAdmin();
-  const raw = formDataToObject(formData);
-  const parsed = orgMemberSchema.safeParse(raw);
-  if (!parsed.success) return validationError(parsed.error, raw);
-  const id = idOf(raw);
-  await settingsRepository.saveOrgMember(id, parsed.data);
-  await recordAudit({
-    action: id ? "org.update" : "org.create",
-    target: id ? `org_members:${id}` : null,
-    summary: `조직도 구성원 ${verb(id)}: ${[[parsed.data.department, ...parsed.data.extraRoles.map((r) => r.department)].filter(Boolean).join("·"), parsed.data.position, parsed.data.name].filter(Boolean).join(" ")}`,
-  });
-  updateTag(cacheTags.org);
-  redirect("/admin/organization");
+  return saveItem(formData, orgMemberSchema, ORG, settingsRepository.saveOrgMember, (d) =>
+    [
+      [d.department, ...d.extraRoles.map((r) => r.department)].filter(Boolean).join("·"),
+      d.position,
+      d.name,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
 }
+
+export async function deleteOrgMemberAction(id: number): Promise<void> {
+  await deleteItem(
+    id,
+    ORG,
+    settingsRepository.findOrgMember,
+    settingsRepository.deleteOrgMember,
+    (m) => [m.department, m.position, m.name].filter(Boolean).join(" "),
+  );
+}
+
+// ── 운영위원회 ──────────────────────────────────────────
+const COMMITTEE: ItemKind = {
+  action: "committee",
+  table: "committee_members",
+  noun: "운영위원",
+  tag: cacheTags.org,
+  listPath: "/admin/committee",
+};
 
 export async function saveCommitteeMemberAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  await requireAdmin();
-  const raw = formDataToObject(formData);
-  const parsed = committeeMemberSchema.safeParse(raw);
-  if (!parsed.success) return validationError(parsed.error, raw);
-  const id = idOf(raw);
-  await settingsRepository.saveCommitteeMember(id, parsed.data);
-  await recordAudit({
-    action: id ? "committee.update" : "committee.create",
-    target: id ? `committee_members:${id}` : null,
-    summary: `운영위원 ${verb(id)}: ${parsed.data.organization} ${parsed.data.name}`,
-  });
-  updateTag(cacheTags.org);
-  redirect("/admin/committee");
+  return saveItem(
+    formData,
+    committeeMemberSchema,
+    COMMITTEE,
+    settingsRepository.saveCommitteeMember,
+    (d) => `${d.organization} ${d.name}`,
+  );
 }
 
 export async function deleteCommitteeMemberAction(id: number): Promise<void> {
-  await requireAdmin();
-  const member = await settingsRepository.findCommitteeMember(id);
-  if (member) {
-    await settingsRepository.deleteCommitteeMember(id);
-    await recordAudit({
-      action: "committee.delete",
-      target: `committee_members:${id}`,
-      summary: `운영위원 삭제: ${member.organization} ${member.name}`,
-    });
-  }
-  updateTag(cacheTags.org);
-  redirect("/admin/committee");
+  await deleteItem(
+    id,
+    COMMITTEE,
+    settingsRepository.findCommitteeMember,
+    settingsRepository.deleteCommitteeMember,
+    (m) => `${m.organization} ${m.name}`,
+  );
 }
 
 // ── 연혁 ────────────────────────────────────────────────
+const HISTORY: ItemKind = {
+  action: "history",
+  table: "center_history",
+  noun: "연혁",
+  tag: cacheTags.history,
+  listPath: "/admin/history",
+};
 const historyLabel = (h: { year: number; month: number | null; text: string }) =>
   `${h.year}${h.month ? `.${String(h.month).padStart(2, "0")}` : ""} ${h.text}`;
 
@@ -90,49 +171,23 @@ export async function saveCenterHistoryAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  await requireAdmin();
-  const raw = formDataToObject(formData);
-  const parsed = centerHistorySchema.safeParse(raw);
-  if (!parsed.success) return validationError(parsed.error, raw);
-  const id = idOf(raw);
-  await settingsRepository.saveCenterHistory(id, parsed.data);
-  await recordAudit({
-    action: id ? "history.update" : "history.create",
-    target: id ? `center_history:${id}` : null,
-    summary: `연혁 ${verb(id)}: ${historyLabel(parsed.data)}`,
-  });
-  updateTag(cacheTags.history);
-  redirect("/admin/history");
+  return saveItem(
+    formData,
+    centerHistorySchema,
+    HISTORY,
+    settingsRepository.saveCenterHistory,
+    historyLabel,
+  );
 }
 
 export async function deleteCenterHistoryAction(id: number): Promise<void> {
-  await requireAdmin();
-  const item = await settingsRepository.findCenterHistory(id);
-  if (item) {
-    await settingsRepository.deleteCenterHistory(id);
-    await recordAudit({
-      action: "history.delete",
-      target: `center_history:${id}`,
-      summary: `연혁 삭제: ${historyLabel(item)}`,
-    });
-  }
-  updateTag(cacheTags.history);
-  redirect("/admin/history");
-}
-
-export async function deleteOrgMemberAction(id: number): Promise<void> {
-  await requireAdmin();
-  const member = await settingsRepository.findOrgMember(id);
-  if (member) {
-    await settingsRepository.deleteOrgMember(id);
-    await recordAudit({
-      action: "org.delete",
-      target: `org_members:${id}`,
-      summary: `조직도 구성원 삭제: ${[member.department, member.position, member.name].filter(Boolean).join(" ")}`,
-    });
-  }
-  updateTag(cacheTags.org);
-  redirect("/admin/organization");
+  await deleteItem(
+    id,
+    HISTORY,
+    settingsRepository.findCenterHistory,
+    settingsRepository.deleteCenterHistory,
+    historyLabel,
+  );
 }
 
 // ── 도표 ────────────────────────────────────────────────
@@ -305,105 +360,94 @@ export async function saveContentTableAction(
   redirect("/admin/charts");
 }
 
-// ── 숫자로 보는 센터 ─────────────────────────────────────
+// ── 숫자로 보는 센터 (같은 화면에서 저장하므로 이동하지 않음) ──
+const STAT: ItemKind = {
+  action: "stat",
+  table: "stat_highlights",
+  noun: "숫자로 보는 센터",
+  tag: cacheTags.stats,
+};
+
 export async function saveStatAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
-  const raw = formDataToObject(formData);
-  const parsed = statSchema.safeParse(raw);
-  if (!parsed.success) return validationError(parsed.error, raw);
-  const id = idOf(raw);
-  await settingsRepository.saveStat(id, parsed.data);
-  await recordAudit({
-    action: id ? "stat.update" : "stat.create",
-    target: id ? `stat_highlights:${id}` : null,
-    summary: `숫자로 보는 센터 ${verb(id)}: ${parsed.data.label} ${parsed.data.value.toLocaleString("ko-KR")}${parsed.data.unit}`,
-  });
-  updateTag(cacheTags.stats);
-  return { ok: true, message: "저장했습니다." };
+  return saveItem(
+    formData,
+    statSchema,
+    STAT,
+    settingsRepository.saveStat,
+    (d) => `${d.label} ${formatNumber(d.value)}${d.unit}`,
+  );
 }
 
 export async function deleteStatAction(id: number): Promise<void> {
-  await requireAdmin();
-  const stat = (await settingsRepository.listStats()).find((s) => s.id === id);
-  if (stat) {
-    await settingsRepository.deleteStat(id);
-    await recordAudit({
-      action: "stat.delete",
-      target: `stat_highlights:${id}`,
-      summary: `숫자로 보는 센터 삭제: ${stat.label}`,
-    });
-  }
-  updateTag(cacheTags.stats);
+  await deleteItem(
+    id,
+    STAT,
+    settingsRepository.findStat,
+    settingsRepository.deleteStat,
+    (s) => s.label,
+  );
 }
 
 // ── 메인 비주얼 ──────────────────────────────────────────
+const HERO: ItemKind = {
+  action: "hero",
+  table: "hero_slides",
+  noun: "메인 비주얼",
+  tag: cacheTags.heroSlides,
+  listPath: "/admin/hero",
+};
+
 export async function saveHeroSlideAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  await requireAdmin();
-  const raw = formDataToObject(formData);
-  const parsed = heroSlideSchema.safeParse(raw);
-  if (!parsed.success) return validationError(parsed.error, raw);
-  const id = idOf(raw);
-  await settingsRepository.saveHeroSlide(id, parsed.data);
-  await recordAudit({
-    action: id ? "hero.update" : "hero.create",
-    target: id ? `hero_slides:${id}` : null,
-    summary: `메인 비주얼 ${verb(id)}: ${parsed.data.title || parsed.data.imageAlt}${
-      parsed.data.postId ? ` (활동 갤러리 #${parsed.data.postId} 연동)` : ""
-    }`,
-  });
-  updateTag(cacheTags.heroSlides);
-  redirect("/admin/hero");
+  return saveItem(
+    formData,
+    heroSlideSchema,
+    HERO,
+    settingsRepository.saveHeroSlide,
+    (d) => `${d.title || d.imageAlt}${d.postId ? ` (활동 갤러리 #${d.postId} 연동)` : ""}`,
+  );
 }
 
 export async function deleteHeroSlideAction(id: number): Promise<void> {
-  await requireAdmin();
-  const slide = await settingsRepository.findHeroSlide(id);
-  if (slide) {
-    await settingsRepository.deleteHeroSlide(id);
-    await recordAudit({
-      action: "hero.delete",
-      target: `hero_slides:${id}`,
-      summary: `메인 비주얼 삭제: ${slide.title || slide.imageAlt}`,
-    });
-  }
-  updateTag(cacheTags.heroSlides);
-  redirect("/admin/hero");
+  await deleteItem(
+    id,
+    HERO,
+    settingsRepository.findHeroSlide,
+    settingsRepository.deleteHeroSlide,
+    (s) => s.title || s.imageAlt,
+  );
 }
 
 // ── 관련 기관 사이트 ─────────────────────────────────────
+const RELATED_SITE: ItemKind = {
+  action: "related_site",
+  table: "related_sites",
+  noun: "관련 사이트",
+  tag: cacheTags.relatedSites,
+  listPath: "/admin/related-sites",
+};
+
 export async function saveRelatedSiteAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  await requireAdmin();
-  const raw = formDataToObject(formData);
-  const parsed = relatedSiteSchema.safeParse(raw);
-  if (!parsed.success) return validationError(parsed.error, raw);
-  const id = idOf(raw);
-  await settingsRepository.saveRelatedSite(id, parsed.data);
-  await recordAudit({
-    action: id ? "related_site.update" : "related_site.create",
-    target: id ? `related_sites:${id}` : null,
-    summary: `관련 사이트 ${verb(id)}: ${parsed.data.name} (${parsed.data.url})`,
-  });
-  updateTag(cacheTags.relatedSites);
-  redirect("/admin/related-sites");
+  return saveItem(
+    formData,
+    relatedSiteSchema,
+    RELATED_SITE,
+    settingsRepository.saveRelatedSite,
+    (d) => `${d.name} (${d.url})`,
+  );
 }
 
 export async function deleteRelatedSiteAction(id: number): Promise<void> {
-  await requireAdmin();
-  const site = await settingsRepository.findRelatedSite(id);
-  if (site) {
-    await settingsRepository.deleteRelatedSite(id);
-    await recordAudit({
-      action: "related_site.delete",
-      target: `related_sites:${id}`,
-      summary: `관련 사이트 삭제: ${site.name}`,
-    });
-  }
-  updateTag(cacheTags.relatedSites);
-  redirect("/admin/related-sites");
+  await deleteItem(
+    id,
+    RELATED_SITE,
+    settingsRepository.findRelatedSite,
+    settingsRepository.deleteRelatedSite,
+    (s) => s.name,
+  );
 }

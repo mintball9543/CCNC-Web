@@ -17,6 +17,40 @@
 
 ## 변경 이력
 
+### 2026-12-17 — 안 쓰는 업로드 파일 자동 정리, 관리자 코드 공통화
+
+**추가**
+
+- `scripts/cleanup-uploads.ts` (`npm run uploads:cleanup [-- --dry-run]`): DB 의 모든 글자 칸에서 `/files/{id}` 를 모아, 어디에도 쓰이지 않고 게시글에도 연결되지 않은 업로드 파일(바꾸거나 지운 본문 사진·메인 비주얼·팝업 사진, 저장 안 한 첨부)을 DB·디스크에서 지움. 올린 지 하루가 안 된 파일은 남김. 판단 로직은 `src/lib/uploads/unused.ts`(테스트 포함). 2026-12-11 백업 DB 사본으로 확인: 25개 중 16개(10.8MB) 정리 대상
+- Docker 시작 스크립트: 하루 한 번 백업이 성공한 뒤에만 실행(지운 파일은 그 백업에 남음)
+- 같은 스크립트가 DB 기록 없이 업로드 폴더에만 남은 파일(저장 이름 모양이고 하루 지난 것)도 지움. 같은 사본에서 2개(3.4MB)
+- `README.md`·`scripts/check-deps.mjs` Prettier 서식 맞춤(표 정렬·줄바꿈만)
+
+**변경**
+
+- `content.actions.ts`: 조직도·운영위원·연혁·숫자로 보는 센터·메인 비주얼·관련 사이트의 저장·삭제를 공통 함수(`saveItem`·`deleteItem`)로. 작업 기록 문구·이동 화면은 그대로
+- `settings.repository.ts`: 같은 6가지의 찾기·저장·삭제를 공통 함수(`findById`·`saveById`·`deleteById`)로, `findStat` 추가
+- 관리자 '수정' 화면 6개(조직도·운영위원·연혁·관련 사이트·메인 비주얼·팝업): `requireAdminItem`(guard.ts)·`AdminEditHeader` 공통 사용
+- 숫자 표시를 `formatNumber`(`lib/utils/format.ts`)로 통일 — 소수 한 자리 함수 중복 제거, 지역 지정 없던 `toLocaleString()` 정리
+- 방문자 달력을 `components/admin/visit-calendar.tsx` 로 분리
+- `lib/content/carbon-info.ts`(1,563줄)를 페이지별 `carbon-info/`(types·understanding·vision-2045·emissions·sector-targets·internal)로 나눔. `carbon-info.ts` 는 그대로 한꺼번에 내보내므로 가져다 쓰는 코드는 바뀌지 않음
+
+### 2026-12-17 — 코드 정리 (빌드 경고·메모리, 안 쓰는 코드)
+
+**수정**
+
+- `src/lib/mail/mailer.ts`: 메일 로고 경로에 `turbopackIgnore` 주석 — 빌드 경고(Dynamic filesystem access)와 프로젝트 전체가 서버 출력에 포함되던 문제 해소
+- `src/lib/auth/client-ip.ts`: 주석을 실제 동작(X-Forwarded-For 뒤에서부터 값, TECH-012)에 맞춤
+
+**변경**
+
+- Docker 시작 스크립트: 마이그레이션이 시작 스크립트와 `prebuild` 에서 두 번 돌던 것을 한 번으로 (`next build` 직접 실행)
+- 테스트 파일 이름 `official-update.test.ts` → `official-figures.test.ts` (공개 통계 수치 검사, `official-updates.test.ts` 와 혼동 방지)
+
+**삭제**
+
+- 호출하는 곳이 없는 함수: `findAdminByUsername`, `listLatestPosts`, `deleteChart`(도표 삭제 기능 제거 후 남은 것)
+
 ### 2026-12-16 — 사진·첨부파일도 자동 백업
 
 **추가**
@@ -894,10 +928,12 @@
 - [~] **TECH-012 실제 접속 IP 확보** — X-Forwarded-For 의 맨 뒤 값(프록시가 붙인 값) 사용으로 변경(2026-11-30). 프록시 2단 이상이면 `TRUSTED_PROXY_HOPS`. 프록시·터널 없이 서버 포트를 인터넷에 직접 노출하면 여전히 IP 를 꾸밀 수 있으므로 외부 공개는 프록시·터널로만
 - [ ] **TECH-013 작업 기록 보존 기간·고지** — 현재 1년 보존 후 자동 삭제(관리자 로그인 시 정리). 내부 규정에 맞춰 기간 확정, IP 수집 사실을 개인정보처리방침에 반영 (CONTENT-011)
 - [ ] **TECH-014 문의 작성자 확인 방식 한계** — 공개 문의의 본인 확인은 브라우저 쿠키 기준이라 다른 기기·쿠키 삭제 시 수정·삭제 불가(답변 요청은 가능). 필요 시 이메일 인증 방식 검토
-- [ ] **TECH-015 메일 보내는 계정** — 현재 Gmail 계정으로 발송되어 받는 사람에게 그 Gmail 주소가 보임. 기관 메일 서버(또는 no-reply 계정)의 SMTP 정보로 바꾸거나 Gmail '다른 주소에서 메일 보내기'에 기관 주소 등록 (`npm run env:check` 로 확인)
+- [x] **TECH-015 메일 보내는 계정** (2026-12-17 결정: 기관 메일 계정을 따로 만들지 않고 Gmail 주소 사용) — 받는 사람에게 그 Gmail 주소가 보임을 감안함 (`npm run env:check` 로 확인)
 - [ ] **TECH-017 네이버 지도 주소 검색 허용** — Maps Application 에 Geocoding 선택(또는 좌표 지정). 운영 도메인을 Web 서비스 URL 에 등록
-- [ ] **TECH-018 보안 헤더 보강** — 운영 도메인(HTTPS) 확정 후 HSTS(Strict-Transport-Security), 콘텐츠 보안 정책(CSP: 네이버 지도·Next.js 인라인 스크립트 허용 범위 확인 필요) 적용. 관리자 로그아웃은 쿠키 삭제 방식이라 이미 복사된 세션 토큰은 최대 8시간 유효(비밀번호 변경 시에는 즉시 무효)
+- [ ] **TECH-018 보안 헤더 보강** — 운영 도메인 ccnc.or.kr HTTPS 적용 완료(2026-12-17 확인), 남은 일: HSTS(Strict-Transport-Security), 콘텐츠 보안 정책(CSP: 네이버 지도·Next.js 인라인 스크립트 허용 범위 확인 필요) 적용. 관리자 로그아웃은 쿠키 삭제 방식이라 이미 복사된 세션 토큰은 최대 8시간 유효(비밀번호 변경 시에는 즉시 무효)
 - [x] **TECH-019 Mailgun 발송 차단 목록 매월 삭제** (2026-12-15 자동화: Docker 가 매월 API 로 비움, `MAILGUN_API_KEY` 필요) — 반송·스팸 신고된 주소가 Mailgun Suppressions(Bounces·Complaints)에 기한 없이 남음(끌 수 없음). 처리방침에 '센터가 매월 삭제'로 고지했으므로 매월 대시보드 Send > Sending > Suppressions 에서 비울 것. 필요 시 Mailgun API 키로 자동 삭제 구현 검토
+- [x] **TECH-020 안 쓰는 업로드 파일 정리** (2026-12-17 `scripts/cleanup-uploads.ts`, Docker 하루 한 번 백업 뒤) — 저장 안 한 첨부, 바꾸거나 지운 사진이 DB·`data/uploads` 에 계속 남던 문제. DB 기록 없이 디스크에만 있는 파일도 정리
+- [ ] **TECH-021 운영 빌드 방식** — 지금은 컨테이너 첫 시작 때 빌드(실제 DB 반영 목적)라 운영 서버 메모리를 많이 씀(4코어 측정 약 1.7GB, 대부분 컴파일 단계라 정적 생성 작업 프로세스를 1개로 줄여도 거의 그대로). 이미지 빌드 때 `output: "standalone"` 으로 빌드하고 시작 후 캐시를 비워 실제 DB 를 반영하는 방식 검토(개발용 패키지 제외로 이미지도 작아짐)
 - [ ] **TECH-016 방문자 통계 고지** — 방문자 구분에 IP·브라우저 정보를 하루 동안 해시로만 사용(원래 값 미저장). 내부 판단에 따라 개인정보처리방침에 반영 여부 결정 (CONTENT-011)
 - [ ] **TECH-011 메뉴 숨김 반영 지연** — 직접 주소 접근 차단은 proxy 가 5초 단위로 설정을 다시 읽으므로 최대 5초 늦게 반영 (메뉴 화면 반영은 즉시)
 

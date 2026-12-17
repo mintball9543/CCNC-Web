@@ -1,5 +1,6 @@
 import "server-only";
 import { asc, desc, eq, inArray, like } from "drizzle-orm";
+import type { SQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core";
 import { db } from "@/lib/db/client";
 import {
   centerHistory,
@@ -26,6 +27,31 @@ import type {
 } from "@/types";
 
 /** 관리자 관리 콘텐츠(메뉴 노출·연락처·조직도·도표·실적·메인 비주얼) 데이터 접근 계층 */
+
+// ── 공통: id 로 찾기·저장(수정/추가)·삭제 ──────────────────
+type IdTable = SQLiteTable & { id: SQLiteColumn };
+
+async function findById<T extends IdTable>(table: T, id: number) {
+  const row = await db
+    .select()
+    .from(table as SQLiteTable)
+    .where(eq(table.id, id))
+    .get();
+  return (row as T["$inferSelect"] | undefined) ?? null;
+}
+
+async function saveById<T extends IdTable>(
+  table: T,
+  id: number | null,
+  values: T["$inferInsert"],
+): Promise<void> {
+  if (id) await db.update(table).set(values).where(eq(table.id, id));
+  else await db.insert(table).values(values);
+}
+
+async function deleteById(table: IdTable, id: number): Promise<void> {
+  await db.delete(table).where(eq(table.id, id));
+}
 
 // ── 메뉴 노출 ────────────────────────────────────────────
 export async function listMenuSettings(): Promise<Record<string, boolean>> {
@@ -155,21 +181,12 @@ export async function listOrgMembers({ visibleOnly = false } = {}): Promise<OrgM
     .orderBy(desc(orgMembers.isHead), asc(orgMembers.sortOrder), asc(orgMembers.id));
 }
 
-export async function findOrgMember(id: number): Promise<OrgMember | null> {
-  return (await db.query.orgMembers.findFirst({ where: eq(orgMembers.id, id) })) ?? null;
-}
+export const findOrgMember = (id: number): Promise<OrgMember | null> => findById(orgMembers, id);
 
-export async function saveOrgMember(
-  id: number | null,
-  values: Omit<OrgMember, "id">,
-): Promise<void> {
-  if (id) await db.update(orgMembers).set(values).where(eq(orgMembers.id, id));
-  else await db.insert(orgMembers).values(values);
-}
+export const saveOrgMember = (id: number | null, values: Omit<OrgMember, "id">) =>
+  saveById(orgMembers, id, values);
 
-export async function deleteOrgMember(id: number): Promise<void> {
-  await db.delete(orgMembers).where(eq(orgMembers.id, id));
-}
+export const deleteOrgMember = (id: number) => deleteById(orgMembers, id);
 
 // ── 운영위원회 ──────────────────────────────────────────
 export async function listCommitteeMembers({ visibleOnly = false } = {}): Promise<
@@ -182,23 +199,13 @@ export async function listCommitteeMembers({ visibleOnly = false } = {}): Promis
     .orderBy(asc(committeeMembers.sortOrder), asc(committeeMembers.id));
 }
 
-export async function findCommitteeMember(id: number): Promise<CommitteeMember | null> {
-  return (
-    (await db.query.committeeMembers.findFirst({ where: eq(committeeMembers.id, id) })) ?? null
-  );
-}
+export const findCommitteeMember = (id: number): Promise<CommitteeMember | null> =>
+  findById(committeeMembers, id);
 
-export async function saveCommitteeMember(
-  id: number | null,
-  values: Omit<CommitteeMember, "id">,
-): Promise<void> {
-  if (id) await db.update(committeeMembers).set(values).where(eq(committeeMembers.id, id));
-  else await db.insert(committeeMembers).values(values);
-}
+export const saveCommitteeMember = (id: number | null, values: Omit<CommitteeMember, "id">) =>
+  saveById(committeeMembers, id, values);
 
-export async function deleteCommitteeMember(id: number): Promise<void> {
-  await db.delete(committeeMembers).where(eq(committeeMembers.id, id));
-}
+export const deleteCommitteeMember = (id: number) => deleteById(committeeMembers, id);
 
 // ── 연혁 ────────────────────────────────────────────────
 /** 오래된 순 (연도 → 월(연도만 쓴 항목이 먼저) → 등록 순) */
@@ -212,21 +219,13 @@ export async function listCenterHistory({ visibleOnly = false } = {}): Promise<
     .orderBy(asc(centerHistory.year), asc(centerHistory.month), asc(centerHistory.id));
 }
 
-export async function findCenterHistory(id: number): Promise<CenterHistoryItem | null> {
-  return (await db.query.centerHistory.findFirst({ where: eq(centerHistory.id, id) })) ?? null;
-}
+export const findCenterHistory = (id: number): Promise<CenterHistoryItem | null> =>
+  findById(centerHistory, id);
 
-export async function saveCenterHistory(
-  id: number | null,
-  values: Omit<CenterHistoryItem, "id">,
-): Promise<void> {
-  if (id) await db.update(centerHistory).set(values).where(eq(centerHistory.id, id));
-  else await db.insert(centerHistory).values(values);
-}
+export const saveCenterHistory = (id: number | null, values: Omit<CenterHistoryItem, "id">) =>
+  saveById(centerHistory, id, values);
 
-export async function deleteCenterHistory(id: number): Promise<void> {
-  await db.delete(centerHistory).where(eq(centerHistory.id, id));
-}
+export const deleteCenterHistory = (id: number) => deleteById(centerHistory, id);
 
 // ── 도표 ────────────────────────────────────────────────
 export async function listCharts({ publishedOnly = false } = {}): Promise<ChartDataset[]> {
@@ -281,10 +280,6 @@ export async function ensureSystemCharts(defaults: Omit<ChartDataset, "id">[]): 
   return inserted.length;
 }
 
-export async function deleteChart(id: number): Promise<void> {
-  await db.delete(chartDatasets).where(eq(chartDatasets.id, id));
-}
-
 // ── 주요 실적(숫자로 보는 센터) ──────────────────────────
 export async function listStats({ visibleOnly = false } = {}): Promise<StatHighlight[]> {
   return db
@@ -294,17 +289,12 @@ export async function listStats({ visibleOnly = false } = {}): Promise<StatHighl
     .orderBy(asc(statHighlights.sortOrder), asc(statHighlights.id));
 }
 
-export async function saveStat(
-  id: number | null,
-  values: Omit<StatHighlight, "id">,
-): Promise<void> {
-  if (id) await db.update(statHighlights).set(values).where(eq(statHighlights.id, id));
-  else await db.insert(statHighlights).values(values);
-}
+export const saveStat = (id: number | null, values: Omit<StatHighlight, "id">) =>
+  saveById(statHighlights, id, values);
 
-export async function deleteStat(id: number): Promise<void> {
-  await db.delete(statHighlights).where(eq(statHighlights.id, id));
-}
+export const deleteStat = (id: number) => deleteById(statHighlights, id);
+
+export const findStat = (id: number): Promise<StatHighlight | null> => findById(statHighlights, id);
 
 // ── 메인 비주얼 ──────────────────────────────────────────
 export async function listHeroSlides({ activeOnly = false } = {}): Promise<HeroSlide[]> {
@@ -315,21 +305,12 @@ export async function listHeroSlides({ activeOnly = false } = {}): Promise<HeroS
     .orderBy(asc(heroSlides.sortOrder), desc(heroSlides.id));
 }
 
-export async function findHeroSlide(id: number): Promise<HeroSlide | null> {
-  return (await db.query.heroSlides.findFirst({ where: eq(heroSlides.id, id) })) ?? null;
-}
+export const findHeroSlide = (id: number): Promise<HeroSlide | null> => findById(heroSlides, id);
 
-export async function saveHeroSlide(
-  id: number | null,
-  values: Omit<HeroSlide, "id">,
-): Promise<void> {
-  if (id) await db.update(heroSlides).set(values).where(eq(heroSlides.id, id));
-  else await db.insert(heroSlides).values(values);
-}
+export const saveHeroSlide = (id: number | null, values: Omit<HeroSlide, "id">) =>
+  saveById(heroSlides, id, values);
 
-export async function deleteHeroSlide(id: number): Promise<void> {
-  await db.delete(heroSlides).where(eq(heroSlides.id, id));
-}
+export const deleteHeroSlide = (id: number) => deleteById(heroSlides, id);
 
 /** 활동 갤러리 게시글과 연동된 슬라이드 */
 export async function findHeroSlideByPostId(postId: number): Promise<HeroSlide | null> {
@@ -375,18 +356,10 @@ export async function listRelatedSites({ visibleOnly = false } = {}): Promise<Re
     .orderBy(asc(relatedSites.sortOrder), asc(relatedSites.id));
 }
 
-export async function findRelatedSite(id: number): Promise<RelatedSite | null> {
-  return (await db.query.relatedSites.findFirst({ where: eq(relatedSites.id, id) })) ?? null;
-}
+export const findRelatedSite = (id: number): Promise<RelatedSite | null> =>
+  findById(relatedSites, id);
 
-export async function saveRelatedSite(
-  id: number | null,
-  values: Omit<RelatedSite, "id">,
-): Promise<void> {
-  if (id) await db.update(relatedSites).set(values).where(eq(relatedSites.id, id));
-  else await db.insert(relatedSites).values(values);
-}
+export const saveRelatedSite = (id: number | null, values: Omit<RelatedSite, "id">) =>
+  saveById(relatedSites, id, values);
 
-export async function deleteRelatedSite(id: number): Promise<void> {
-  await db.delete(relatedSites).where(eq(relatedSites.id, id));
-}
+export const deleteRelatedSite = (id: number) => deleteById(relatedSites, id);

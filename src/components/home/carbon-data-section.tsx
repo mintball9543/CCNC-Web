@@ -8,12 +8,12 @@ import type { StaticChart } from "@/lib/content/carbon-info";
 import { type CarbonPlan, chungnamPathway, chungnamSectorShares } from "@/lib/content/home-carbon";
 import type { ResolvedKeyFigure } from "@/lib/content/home-key-figures";
 import { cn } from "@/lib/utils/cn";
+import { formatNumber } from "@/lib/utils/format";
 
 /** 증감률: +1.2% / −6.4% */
 const fmtChange = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v))}%`;
 
-const fmt = (v: number) =>
-  v.toLocaleString("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmt = (v: number) => formatNumber(v, 1);
 
 /** 상자 개수에 맞춘 큰 화면 열 수 */
 const FIGURE_COLS: Record<number, string> = {

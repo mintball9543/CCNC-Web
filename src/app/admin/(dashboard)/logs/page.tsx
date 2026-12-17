@@ -11,7 +11,7 @@ import { requireAdmin } from "@/lib/auth/guard";
 import { db } from "@/lib/db/client";
 import { listAuditLogs, summarizeIps } from "@/lib/repositories/audit.repository";
 import { cn } from "@/lib/utils/cn";
-import { formatDateTime } from "@/lib/utils/format";
+import { formatDateTime, formatNumber } from "@/lib/utils/format";
 
 export const metadata = { title: "작업 기록" };
 
@@ -167,9 +167,7 @@ async function Content({ searchParams }: PageProps<"/admin/logs">) {
           )}
         </form>
 
-        <p className="text-sm text-muted-foreground">
-          전체 {result.total.toLocaleString("ko-KR")}건
-        </p>
+        <p className="text-sm text-muted-foreground">전체 {formatNumber(result.total)}건</p>
         {result.items.length === 0 ? (
           <EmptyState title="기록이 없습니다." />
         ) : (

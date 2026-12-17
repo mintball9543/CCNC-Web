@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { formatNumber } from "@/lib/utils/format";
 
 /**
  * 게시글 조회수 — 화면이 열릴 때 한 번 집계를 보내고 최신 값으로 바꿔 보여 준다.
@@ -22,5 +23,5 @@ export function PostViewCount({ postId, initial }: { postId: number; initial: nu
       .catch(() => {});
   }, [postId]);
 
-  return <>{views.toLocaleString()}</>;
+  return <>{formatNumber(views)}</>;
 }

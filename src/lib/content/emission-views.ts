@@ -3,6 +3,7 @@
  * 배출현황 페이지의 표·도표를 만든다. 계열 순서는 SYSTEM_CHARTS 의 fixedSeries 를 따른다.
  */
 import type { InfoCell, InfoTableData, StaticChart } from "./carbon-info";
+import { formatNumber } from "@/lib/utils/format";
 
 /** 산업, 건물, 수송, 농축산, 폐기물, 흡수원, 총계 */
 const SECTOR_COUNT = 5;
@@ -25,10 +26,7 @@ export function decimalsOf(rows: StaticChart["rows"]): number {
 
 export function formatFixed(v: number | null, decimals: number): string {
   if (v === null) return "-";
-  return v.toLocaleString("ko-KR", {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
+  return formatNumber(v, decimals);
 }
 
 /** "2016" → "2016년", "2034(전망)" → "2034년(전망)" */

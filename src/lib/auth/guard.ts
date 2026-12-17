@@ -1,5 +1,5 @@
 import "server-only";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getSession } from "./session";
 import { SESSION_EXPIRED_PARAM, type AdminSession } from "./token";
 
@@ -12,4 +12,15 @@ export async function requireAdmin(): Promise<AdminSession> {
   // 서명은 맞지만 무효가 된 세션(비밀번호 변경 등): proxy 가 쿠키를 지우고 로그인 화면을 보여 준다
   if (!session) redirect(`/admin/login?${SESSION_EXPIRED_PARAM}=1`);
   return session;
+}
+
+/** 관리자 확인 후 주소의 [id] 로 항목을 찾는다. 없으면 404 (관리자 '수정' 화면 공통) */
+export async function requireAdminItem<T>(
+  params: Promise<{ id: string }>,
+  find: (id: number) => Promise<T | null>,
+): Promise<T> {
+  await requireAdmin();
+  const item = await find(Number((await params).id));
+  if (!item) notFound();
+  return item;
 }

@@ -16,6 +16,16 @@ const dateTimeFormatter = new Intl.DateTimeFormat("ko-KR", {
 });
 
 /** 2026.11.03 형식 */
+/** 숫자 표시 (한국어 천 단위 구분). decimals 를 주면 소수 자릿수를 그만큼으로 고정한다 */
+export function formatNumber(value: number, decimals?: number): string {
+  return value.toLocaleString(
+    "ko-KR",
+    decimals === undefined
+      ? undefined
+      : { minimumFractionDigits: decimals, maximumFractionDigits: decimals },
+  );
+}
+
 export function formatDate(date: Date | string | number): string {
   return dateFormatter.format(new Date(date)).replace(/\.\s?/g, ".").replace(/\.$/, "");
 }
