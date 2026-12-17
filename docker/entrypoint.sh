@@ -1,5 +1,6 @@
 #!/bin/sh
-# 컨테이너 시작 시: DB·업로드 백업 → DB 마이그레이션 → (최초 1회) 시드 → (컨테이너당 1회) 빌드 → 서버 실행
+# 컨테이너 시작 시: DB·업로드 백업 → DB 마이그레이션 → (최초 1회) 시드 → 서버 실행 → 공개 페이지 캐시 비우기
+# (Next 빌드는 이미지를 만들 때 이미 했다. Dockerfile 참고)
 set -e
 
 # root 로 시작하면 데이터 폴더 소유자를 node 로 맞춘 뒤 node 계정으로 다시 실행한다.
@@ -21,22 +22,38 @@ if [ -n "$BACKUP_DIR" ]; then
 fi
 
 echo "• 데이터베이스 마이그레이션"
-npx --no-install tsx src/lib/db/migrate.ts
+node dist-scripts/migrate.cjs
 
 # 시드는 최초 1회만 실행한다. (샘플 팝업을 다시 만들지 않도록 표식 파일 사용)
 if [ ! -f /app/data/.seeded ]; then
   echo "• 최초 실행: 관리자 계정·기본 데이터 생성"
-  npx --no-install tsx src/lib/db/seed.ts
+  node dist-scripts/seed.cjs
   touch /app/data/.seeded
 fi
 
-# 공개 페이지를 실제 DB 내용으로 미리 만들기 위해 빌드는 DB 준비 뒤에 한다.
-# 컨테이너를 새로 만들면(docker compose up -d --build / --force-recreate) 다시 빌드된다.
-if [ ! -f /app/.next/BUILD_ID ]; then
-  echo "• 빌드 (첫 시작 시 몇 분 걸립니다)"
-  # 마이그레이션은 위에서 했으므로 prebuild(의존성 확인·마이그레이션)를 거치지 않고 바로 빌드한다
-  npx --no-install next build
-fi
+# 사이트 주소: 미리 빌드한 이미지는 서버를 켤 때 SITE_URL 을 읽는다. .env 의 NEXT_PUBLIC_SITE_URL 을 그대로 넘긴다.
+export SITE_URL="${SITE_URL:-$NEXT_PUBLIC_SITE_URL}"
+
+# 이미지는 빈 DB 로 빌드되어 있으므로, 서버가 뜨면 공개 페이지 캐시를 비워 실제 DB 내용으로 다시 만들게 한다.
+# 이번 실행에만 쓰는 무작위 토큰으로 서버의 /api/internal/refresh-cache 를 부른다. (ISSUES.md TECH-021)
+CACHE_REFRESH_TOKEN="$(node -e "process.stdout.write(require('crypto').randomBytes(32).toString('hex'))")"
+export CACHE_REFRESH_TOKEN
+(
+  node -e "
+    const url = 'http://127.0.0.1:' + process.env.PORT + '/api/internal/refresh-cache';
+    const headers = { 'x-refresh-token': process.env.CACHE_REFRESH_TOKEN };
+    (async () => {
+      for (let i = 0; i < 120; i++) {
+        try {
+          const r = await fetch(url, { method: 'POST', headers });
+          if (r.ok) { console.log('• 공개 페이지 캐시 비움 (실제 DB 내용으로 다시 만듦)'); return; }
+        } catch {}
+        await new Promise((ok) => setTimeout(ok, 500));
+      }
+      console.error('! 공개 페이지 캐시 비우기 실패 — 컨테이너를 다시 시작하세요');
+    })();
+  "
+) &
 
 # 서버가 떠 있는 동안 하루에 한 번 백업한다. (BACKUP_INTERVAL 초, 기본 86400)
 if [ -n "$BACKUP_DIR" ]; then
@@ -44,7 +61,7 @@ if [ -n "$BACKUP_DIR" ]; then
     while sleep "${BACKUP_INTERVAL:-86400}"; do
       # 백업이 성공한 날만 안 쓰는 업로드 파일을 정리한다 (지운 파일은 방금 만든 백업에 남는다, TECH-020)
       if node scripts/backup-db.mjs daily; then
-        npx --no-install tsx scripts/cleanup-uploads.ts || echo "! 업로드 파일 정리 실패"
+        node dist-scripts/cleanup-uploads.cjs || echo "! 업로드 파일 정리 실패"
       else
         echo "! 백업 실패"
       fi

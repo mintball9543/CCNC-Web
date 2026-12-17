@@ -47,26 +47,36 @@ npm run dev                   # http://localhost:3000
 
 ### Docker 로 실행
 
-Docker(Desktop)만 있으면 Node.js 설치 없이 운영과 같은 모드로 실행할 수 있습니다. 로컬 시험과 서버 배포에 같은 방법을 씁니다.
+Docker(Desktop)만 있으면 Node.js 설치 없이 운영과 같은 모드로 실행할 수 있습니다.
+
+**운영 서버** — GitHub Actions 가 main 에 병합될 때마다 만들어 둔 이미지(`ghcr.io/mintball9543/ccnc-web`)를 받아 씁니다. 서버에서는 빌드하지 않습니다.
+
+```bash
+docker login ghcr.io -u mintball9543   # 처음 한 번: 비밀번호 자리에 read:packages 권한 GitHub 토큰
+docker compose pull                   # 새 이미지 받기
+docker compose up -d                  # 다시 띄우기 (몇 초)
+```
+
+**PC 에서 작업 브랜치 시험** — 직접 빌드합니다.
 
 ```bash
 cp .env.example .env          # AUTH_SECRET(32자 이상)·ADMIN_PASSWORD 등 수정
-docker compose up -d --build  # 첫 시작은 빌드 때문에 몇 분 걸림 → http://localhost:3000
+docker compose up -d --build  # 이미지 빌드 후 시작 → http://localhost:3000
 docker compose logs -f web    # 실행 기록 보기
 docker compose down           # 중지 (데이터는 남음)
 ```
 
 - 컨테이너가 시작될 때마다 DB 마이그레이션을 실행하고, **처음 한 번만** `.env` 의 관리자 계정과 메인 비주얼 기본 사진 2장으로 시드합니다.
-- Next.js 빌드는 이미지가 아니라 **컨테이너를 처음 시작할 때** 실제 DB 로 합니다. 공개 페이지는 빌드 때의 DB 내용으로 미리 만들어지므로(최대 1일 캐시), 빈 DB 로 빌드하면 메인 비주얼·게시글이 비어 보이기 때문입니다. `docker compose restart` 는 다시 빌드하지 않고, 컨테이너를 새로 만들면(`up -d --build`, `up -d --force-recreate`) 다시 빌드합니다.
+- Next.js 빌드는 **이미지를 만들 때** 빈 DB 로 합니다. 대신 컨테이너가 시작할 때마다 시작 스크립트가 공개 페이지 캐시를 비워, 첫 접속부터 실제 DB 내용으로 다시 만들어집니다(로그에 `공개 페이지 캐시 비움`). 그래서 `docker compose restart` 로도 DB 변경이 반영됩니다.
 - DB(`ccnc.db`)와 업로드 파일은 `ccnc-data` 볼륨의 `/app/data` 에 저장되어 컨테이너를 다시 만들어도 유지됩니다. 컨테이너 안의 `DATABASE_URL`·`UPLOAD_DIR` 은 이 위치로 고정됩니다.
-- `.env` 를 바꾼 뒤에는 `docker compose up -d` 로 컨테이너를 새로 만듭니다. (`NEXT_PUBLIC_SITE_URL` 등도 이때 다시 빌드되어 반영)
+- `.env` 를 바꾼 뒤에는 `docker compose up -d` 로 컨테이너를 새로 만듭니다. 사이트 주소(`NEXT_PUBLIC_SITE_URL`)도 다시 빌드 없이 이때 반영됩니다(시작 스크립트가 `SITE_URL` 로 넘김).
 - 포트를 바꾸려면 `.env` 에 `WEB_PORT=8080` 처럼 지정합니다.
 - 운영 모드라 관리자 로그인 쿠키는 HTTPS 전용입니다. `http://localhost` 는 브라우저가 예외로 허용하지만, 서버에 올릴 때는 Nginx 등으로 HTTPS 를 붙여야 로그인됩니다.
-- 기존 DB 를 넣으려면: `docker compose cp ./data/ccnc.db web:/app/data/ccnc.db` 후 `docker compose up -d --force-recreate web` (공개 페이지를 새 DB 로 다시 빌드하고, 복사한 파일의 소유자도 자동으로 맞춤). 업로드 사진도 쓰려면 `docker compose cp ./data/uploads/. web:/app/data/uploads/` 도 함께 실행
+- 기존 DB 를 넣으려면: `docker compose cp ./data/ccnc.db web:/app/data/ccnc.db` 후 `docker compose up -d --force-recreate web` (공개 페이지를 새 DB 내용으로 다시 만들고, 복사한 파일의 소유자도 자동으로 맞춤). 업로드 사진도 쓰려면 `docker compose cp ./data/uploads/. web:/app/data/uploads/` 도 함께 실행
 - 백업(자동): 컨테이너가 시작할 때(마이그레이션 전)와 실행 중 하루에 한 번 DB 를 `ccnc-YYYYMMDD-HHmmss-start|daily.db` 로, 사진·첨부파일(`/app/data/uploads`) 전체를 `ccnc-uploads-YYYYMMDD-HHmmss-start|daily.tar.gz` 로 백업합니다. 컨테이너의 `/app/backups` 가 PC(서버)의 **`./backups` 폴더**와 연결되어 있어 백업 파일이 바로 남습니다. DB 는 최근 30개(`BACKUP_KEEP`), 업로드 묶음은 크기가 커서 최근 7개(`UPLOAD_BACKUP_KEEP`)만 유지합니다. 주기는 `BACKUP_INTERVAL` 초로 조정합니다.
 - 서버에서 내려받기: `./backups` 폴더에서 가장 최근의 `ccnc-*.db` 와 `ccnc-uploads-*.tar.gz` 두 파일을 받으면 됩니다(예: `scp 사용자@서버:~/CCNC-Web/backups/ccnc-uploads-…tar.gz .`, 또는 SFTP 프로그램).
 - 백업(지금 바로): `docker compose exec web node scripts/backup-db.mjs manual` → `./backups/ccnc-…-manual.db`, `./backups/ccnc-uploads-…-manual.tar.gz`
-- 안 쓰는 사진·첨부 정리(자동): 하루 한 번 백업이 끝난 뒤, 어디에도 쓰이지 않는 업로드 파일(바꾸거나 지운 사진, 저장 안 한 첨부. 올린 지 하루 지난 것만)을 지웁니다. 지운 파일은 그 백업 묶음에 남습니다. 지울 목록만 보려면 `docker compose exec web npm run uploads:cleanup -- --dry-run`
+- 안 쓰는 사진·첨부 정리(자동): 하루 한 번 백업이 끝난 뒤, 어디에도 쓰이지 않는 업로드 파일(바꾸거나 지운 사진, 저장 안 한 첨부. 올린 지 하루 지난 것만)을 지웁니다. 지운 파일은 그 백업 묶음에 남습니다. 지울 목록만 보려면 `docker compose exec web node dist-scripts/cleanup-uploads.cjs --dry-run`
 - DB 되돌리기: `docker compose cp ./backups/<파일>.db web:/app/data/ccnc.db` 후 `docker compose up -d --force-recreate web` (위 '기존 DB 를 넣으려면'과 같음)
 - 사진·첨부 되돌리기: `tar -xzf ./backups/<파일>.tar.gz` 로 `uploads/` 폴더를 푼 뒤 `docker compose cp ./uploads/. web:/app/data/uploads/` 후 `docker compose restart web` (Windows 10 이상도 `tar` 명령이 있습니다)
 - DB 본체는 PC 의 `data/ccnc.db` 가 아니라 `ccnc-data` 볼륨 안에 있습니다. PC 를 옮길 때는 `./backups` 의 최신 DB 와 업로드 묶음을 가져가면 됩니다.

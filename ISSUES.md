@@ -17,6 +17,25 @@
 
 ## 변경 이력
 
+### 2026-12-17 — 운영 서버는 미리 빌드한 Docker 이미지 사용 (TECH-021)
+
+**변경**
+
+- `Dockerfile`: 두 단계로. 1단계에서 빈 DB 로 `next build`(+ `output: "standalone"`), 마이그레이션·시드·업로드 정리 명령을 esbuild 로 묶음(`dist-scripts/*.cjs`). 2단계 실행 이미지에는 Next 실행 파일과 필요한 파일만 — 개발용 패키지 없음. 이미지 약 0.5GB(이전 node_modules 만 0.9GB), 실행 메모리 약 130~240MB(시험)
+- `docker/entrypoint.sh`: 빌드하지 않음. 서버가 뜨면 이번 실행용 무작위 토큰으로 `/api/internal/refresh-cache` 를 불러 공개 페이지·캐시를 만료 → 첫 접속부터 실제 DB 내용. `.env` 의 `NEXT_PUBLIC_SITE_URL` 을 `SITE_URL` 로 넘김
+- `src/lib/config/site.ts`: 사이트 주소를 `SITE_URL`(실행 시) → `NEXT_PUBLIC_SITE_URL`(빌드 시) 순으로 읽음
+- `docker-compose.yml`: `image: ghcr.io/mintball9543/ccnc-web:latest` (+ PC 시험용 `build: .`)
+
+**추가**
+
+- `.github/workflows/docker-image.yml`: main 병합 시 이미지 빌드 → ghcr.io 에 `latest`·`sha-…` 로 올림, PR 은 빌드만 확인
+- `src/app/api/internal/refresh-cache/route.ts`, `src/lib/cache/refresh.ts`(+테스트): 시작 시 캐시 비우기. 토큰이 없으면 404
+
+**확인** (2026-12-11 백업 DB 사본, 로컬 Docker)
+
+- 캐시 비우기 없이 띄우면 메인 비주얼이 비어 있고(빌드 때 빈 DB), 비우면 실제 사진·사이트 주소(https://ccnc.or.kr)로 나옴
+- 빈 볼륨 첫 시작: 마이그레이션·시드(관리자·메인 비주얼 2장) 정상. 관리자에서 연혁 추가 → 공개 화면 바로 반영
+
 ### 2026-12-17 — 안 쓰는 업로드 파일 자동 정리, 관리자 코드 공통화
 
 **추가**
@@ -933,7 +952,7 @@
 - [ ] **TECH-018 보안 헤더 보강** — 운영 도메인 ccnc.or.kr HTTPS 적용 완료(2026-12-17 확인), 남은 일: HSTS(Strict-Transport-Security), 콘텐츠 보안 정책(CSP: 네이버 지도·Next.js 인라인 스크립트 허용 범위 확인 필요) 적용. 관리자 로그아웃은 쿠키 삭제 방식이라 이미 복사된 세션 토큰은 최대 8시간 유효(비밀번호 변경 시에는 즉시 무효)
 - [x] **TECH-019 Mailgun 발송 차단 목록 매월 삭제** (2026-12-15 자동화: Docker 가 매월 API 로 비움, `MAILGUN_API_KEY` 필요) — 반송·스팸 신고된 주소가 Mailgun Suppressions(Bounces·Complaints)에 기한 없이 남음(끌 수 없음). 처리방침에 '센터가 매월 삭제'로 고지했으므로 매월 대시보드 Send > Sending > Suppressions 에서 비울 것. 필요 시 Mailgun API 키로 자동 삭제 구현 검토
 - [x] **TECH-020 안 쓰는 업로드 파일 정리** (2026-12-17 `scripts/cleanup-uploads.ts`, Docker 하루 한 번 백업 뒤) — 저장 안 한 첨부, 바꾸거나 지운 사진이 DB·`data/uploads` 에 계속 남던 문제. DB 기록 없이 디스크에만 있는 파일도 정리
-- [ ] **TECH-021 운영 빌드 방식** — 지금은 컨테이너 첫 시작 때 빌드(실제 DB 반영 목적)라 운영 서버 메모리를 많이 씀(4코어 측정 약 1.7GB, 대부분 컴파일 단계라 정적 생성 작업 프로세스를 1개로 줄여도 거의 그대로). 이미지 빌드 때 `output: "standalone"` 으로 빌드하고 시작 후 캐시를 비워 실제 DB 를 반영하는 방식 검토(개발용 패키지 제외로 이미지도 작아짐)
+- [x] **TECH-021 운영 빌드 방식** (2026-12-17: GitHub Actions 가 이미지 빌드 → ghcr.io, 서버는 pull 만. 처음 한 번 서버에서 `docker login ghcr.io` 필요)
 - [ ] **TECH-016 방문자 통계 고지** — 방문자 구분에 IP·브라우저 정보를 하루 동안 해시로만 사용(원래 값 미저장). 내부 판단에 따라 개인정보처리방침에 반영 여부 결정 (CONTENT-011)
 - [ ] **TECH-011 메뉴 숨김 반영 지연** — 직접 주소 접근 차단은 proxy 가 5초 단위로 설정을 다시 읽으므로 최대 5초 늦게 반영 (메뉴 화면 반영은 즉시)
 

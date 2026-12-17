@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // Docker 실행 이미지에는 서버 실행에 필요한 파일만 담는다 (.next/standalone, ISSUES.md TECH-021)
+  output: "standalone",
   partialPrefetching: true,
   // libsql 네이티브 바인딩은 번들링하지 않고 런타임에 로드한다.
   serverExternalPackages: ["@libsql/client", "libsql"],
