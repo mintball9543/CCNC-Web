@@ -281,10 +281,6 @@ export async function ensureSystemCharts(defaults: Omit<ChartDataset, "id">[]): 
   return inserted.length;
 }
 
-export async function deleteChart(id: number): Promise<void> {
-  await db.delete(chartDatasets).where(eq(chartDatasets.id, id));
-}
-
 // ── 주요 실적(숫자로 보는 센터) ──────────────────────────
 export async function listStats({ visibleOnly = false } = {}): Promise<StatHighlight[]> {
   return db

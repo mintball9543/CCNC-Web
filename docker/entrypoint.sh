@@ -34,7 +34,8 @@ fi
 # 컨테이너를 새로 만들면(docker compose up -d --build / --force-recreate) 다시 빌드된다.
 if [ ! -f /app/.next/BUILD_ID ]; then
   echo "• 빌드 (첫 시작 시 몇 분 걸립니다)"
-  npm run build
+  # 마이그레이션은 위에서 했으므로 prebuild(의존성 확인·마이그레이션)를 거치지 않고 바로 빌드한다
+  npx --no-install next build
 fi
 
 # 서버가 떠 있는 동안 하루에 한 번 백업한다. (BACKUP_INTERVAL 초, 기본 86400)

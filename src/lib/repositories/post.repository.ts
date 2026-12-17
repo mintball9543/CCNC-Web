@@ -94,11 +94,6 @@ export async function findPost(
   return row ? toPost(row) : null;
 }
 
-export async function listLatestPosts(boardKey: BoardKey, limit = 5): Promise<PostSummary[]> {
-  const result = await listPosts({ boardKey, page: 1, pageSize: limit });
-  return result.items;
-}
-
 /** 메인 위젯용 최신글 — 본문 앞부분(요약문 재료)과 첨부파일 여부 포함 */
 export async function listLatestPostsWithExcerpt(boardKey: BoardKey, limit = 5) {
   const rows = await db

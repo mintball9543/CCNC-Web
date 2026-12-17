@@ -54,7 +54,8 @@ export async function sendMail(message: {
   const t = getTransporter();
   if (!t) return { sent: false, reason: "not-configured" };
   try {
-    const logo = path.join(process.cwd(), MAIL_LOGO_FILE);
+    // 경로를 빌드 도구가 추적하지 않게 한다 (프로젝트 전체가 서버 출력에 포함되는 것 방지)
+    const logo = path.join(/*turbopackIgnore: true*/ process.cwd(), MAIL_LOGO_FILE);
     const info = await t.transporter.sendMail({
       from: t.from,
       ...message,
