@@ -13,7 +13,7 @@ import { getVisibleNavigation } from "@/lib/queries/site";
 import { searchMenus, visibleBoardKeys } from "@/lib/search/scope";
 import { normalizeKeyword, splitSearchTerms } from "@/lib/search/terms";
 import { cn } from "@/lib/utils/cn";
-import { formatDate } from "@/lib/utils/format";
+import { formatDate, formatNumber } from "@/lib/utils/format";
 import type { BoardKey } from "@/types";
 
 export const metadata: Metadata = {
@@ -84,7 +84,7 @@ async function SearchResults({ searchParams }: PageProps<"/search">) {
       <p className="mt-6 text-sm text-muted-foreground" aria-live="polite">
         ‘<strong className="text-foreground">{keyword}</strong>’ 검색 결과: 메뉴{" "}
         <strong className="text-foreground">{menus.length}</strong>건 · 게시글{" "}
-        <strong className="text-foreground">{allCount.toLocaleString()}</strong>건
+        <strong className="text-foreground">{formatNumber(allCount)}</strong>건
       </p>
 
       {menus.length > 0 && (
@@ -130,7 +130,7 @@ async function SearchResults({ searchParams }: PageProps<"/search">) {
                       : "border-border hover:bg-muted",
                   )}
                 >
-                  {key ? boards[key].title : "전체"} ({count.toLocaleString()})
+                  {key ? boards[key].title : "전체"} ({formatNumber(count)})
                 </Link>
               </li>
             );
@@ -164,7 +164,7 @@ async function SearchResults({ searchParams }: PageProps<"/search">) {
                     <p className="mt-2 text-xs text-muted-foreground">
                       {formatDate(post.publishedAt)}
                       <span className="mx-1">·</span>
-                      조회 {post.viewCount.toLocaleString()}
+                      조회 {formatNumber(post.viewCount)}
                     </p>
                   </Link>
                 </li>

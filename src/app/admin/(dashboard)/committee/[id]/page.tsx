@@ -1,10 +1,8 @@
-import { notFound } from "next/navigation";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminEditHeader } from "@/components/admin/admin-edit-header";
 import { AdminSuspense } from "@/components/admin/admin-suspense";
 import { CommitteeMemberForm } from "@/components/admin/committee-member-form";
-import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
 import { deleteCommitteeMemberAction } from "@/lib/actions/content.actions";
-import { requireAdmin } from "@/lib/auth/guard";
+import { requireAdminItem } from "@/lib/auth/guard";
 import * as settingsRepository from "@/lib/repositories/settings.repository";
 
 export const metadata = { title: "운영위원 수정" };
@@ -18,20 +16,13 @@ export default function EditCommitteeMemberPage(props: PageProps<"/admin/committ
 }
 
 async function Content({ params }: PageProps<"/admin/committee/[id]">) {
-  await requireAdmin();
-  const member = await settingsRepository.findCommitteeMember(Number((await params).id));
-  if (!member) notFound();
+  const member = await requireAdminItem(params, settingsRepository.findCommitteeMember);
   return (
     <>
-      <AdminPageHeader
+      <AdminEditHeader
         title="운영위원 수정"
-        actions={
-          <form action={deleteCommitteeMemberAction.bind(null, member.id)}>
-            <ConfirmSubmitButton message="이 운영위원을 삭제하시겠습니까?">
-              삭제
-            </ConfirmSubmitButton>
-          </form>
-        }
+        deleteAction={deleteCommitteeMemberAction.bind(null, member.id)}
+        confirmMessage="이 운영위원을 삭제하시겠습니까?"
       />
       <CommitteeMemberForm member={member} />
     </>

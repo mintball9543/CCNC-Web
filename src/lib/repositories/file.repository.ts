@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, inArray, isNull, notInArray } from "drizzle-orm";
+import { and, asc, eq, inArray, notInArray } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { files, posts, type FileRow } from "@/lib/db/schema";
 import { removeUpload } from "@/lib/uploads/storage";
@@ -72,12 +72,4 @@ export async function deleteFile(file: Pick<FileRow, "id" | "storageKey">): Prom
 export async function listFilesByIds(ids: number[]): Promise<FileRow[]> {
   if (ids.length === 0) return [];
   return db.select().from(files).where(inArray(files.id, ids));
-}
-
-/** 게시글에 연결되지 않은 첨부파일 (정리 대상 확인용) */
-export async function listOrphanAttachments(): Promise<FileRow[]> {
-  return db
-    .select()
-    .from(files)
-    .where(and(isNull(files.postId), eq(files.kind, "attachment")));
 }

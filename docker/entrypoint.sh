@@ -42,7 +42,12 @@ fi
 if [ -n "$BACKUP_DIR" ]; then
   (
     while sleep "${BACKUP_INTERVAL:-86400}"; do
-      node scripts/backup-db.mjs daily || echo "! 백업 실패"
+      # 백업이 성공한 날만 안 쓰는 업로드 파일을 정리한다 (지운 파일은 방금 만든 백업에 남는다, TECH-020)
+      if node scripts/backup-db.mjs daily; then
+        npx --no-install tsx scripts/cleanup-uploads.ts || echo "! 업로드 파일 정리 실패"
+      else
+        echo "! 백업 실패"
+      fi
     done
   ) &
 fi

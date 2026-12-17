@@ -66,6 +66,7 @@ docker compose down           # 중지 (데이터는 남음)
 - 백업(자동): 컨테이너가 시작할 때(마이그레이션 전)와 실행 중 하루에 한 번 DB 를 `ccnc-YYYYMMDD-HHmmss-start|daily.db` 로, 사진·첨부파일(`/app/data/uploads`) 전체를 `ccnc-uploads-YYYYMMDD-HHmmss-start|daily.tar.gz` 로 백업합니다. 컨테이너의 `/app/backups` 가 PC(서버)의 **`./backups` 폴더**와 연결되어 있어 백업 파일이 바로 남습니다. DB 는 최근 30개(`BACKUP_KEEP`), 업로드 묶음은 크기가 커서 최근 7개(`UPLOAD_BACKUP_KEEP`)만 유지합니다. 주기는 `BACKUP_INTERVAL` 초로 조정합니다.
 - 서버에서 내려받기: `./backups` 폴더에서 가장 최근의 `ccnc-*.db` 와 `ccnc-uploads-*.tar.gz` 두 파일을 받으면 됩니다(예: `scp 사용자@서버:~/CCNC-Web/backups/ccnc-uploads-…tar.gz .`, 또는 SFTP 프로그램).
 - 백업(지금 바로): `docker compose exec web node scripts/backup-db.mjs manual` → `./backups/ccnc-…-manual.db`, `./backups/ccnc-uploads-…-manual.tar.gz`
+- 안 쓰는 사진·첨부 정리(자동): 하루 한 번 백업이 끝난 뒤, 어디에도 쓰이지 않는 업로드 파일(바꾸거나 지운 사진, 저장 안 한 첨부. 올린 지 하루 지난 것만)을 지웁니다. 지운 파일은 그 백업 묶음에 남습니다. 지울 목록만 보려면 `docker compose exec web npm run uploads:cleanup -- --dry-run`
 - DB 되돌리기: `docker compose cp ./backups/<파일>.db web:/app/data/ccnc.db` 후 `docker compose up -d --force-recreate web` (위 '기존 DB 를 넣으려면'과 같음)
 - 사진·첨부 되돌리기: `tar -xzf ./backups/<파일>.tar.gz` 로 `uploads/` 폴더를 푼 뒤 `docker compose cp ./uploads/. web:/app/data/uploads/` 후 `docker compose restart web` (Windows 10 이상도 `tar` 명령이 있습니다)
 - DB 본체는 PC 의 `data/ccnc.db` 가 아니라 `ccnc-data` 볼륨 안에 있습니다. PC 를 옮길 때는 `./backups` 의 최신 DB 와 업로드 묶음을 가져가면 됩니다.

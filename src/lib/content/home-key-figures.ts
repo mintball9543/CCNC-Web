@@ -8,6 +8,7 @@
  */
 import type { StaticChart } from "./carbon-info";
 import { type CarbonPlan, chungnamLocalTotals, chungnamSectorShares } from "./home-carbon";
+import { formatNumber } from "@/lib/utils/format";
 
 export const KEY_FIGURE_KEYS = ["direct", "total", "local", "target", "netZero"] as const;
 export type KeyFigureKey = (typeof KEY_FIGURE_KEYS)[number];
@@ -140,8 +141,7 @@ export interface AutoKeyFigure {
   unit: string;
 }
 
-const fmt = (v: number) =>
-  v.toLocaleString("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmt = (v: number) => formatNumber(v, 1);
 
 export function autoKeyFigures({
   data,

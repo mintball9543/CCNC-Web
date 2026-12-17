@@ -1,5 +1,6 @@
 import { Container } from "@/components/ui/container";
 import type { StatHighlight } from "@/types";
+import { formatNumber } from "@/lib/utils/format";
 
 /** 숫자로 보는 센터 — 관리자 > 숫자로 보는 센터에서 수정 */
 export function StatHighlights({ stats }: { stats: StatHighlight[] }) {
@@ -18,9 +19,7 @@ export function StatHighlights({ stats }: { stats: StatHighlight[] }) {
             <div key={stat.id} className="border-l-2 border-ci-lime pl-4">
               <dt className="text-sm text-white/75 dark:text-muted-foreground">{stat.label}</dt>
               <dd className="mt-1">
-                <span className="text-4xl font-bold lg:text-5xl">
-                  {stat.value.toLocaleString("ko-KR")}
-                </span>
+                <span className="text-4xl font-bold lg:text-5xl">{formatNumber(stat.value)}</span>
                 {stat.unit && <span className="ml-1 text-lg font-semibold">{stat.unit}</span>}
                 {stat.description && (
                   <span className="mt-1 block text-xs text-white/60 dark:text-muted-foreground">

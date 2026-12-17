@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form";
 import { cn } from "@/lib/utils/cn";
 import type { BoardCategory } from "@/types";
+import { formatNumber } from "@/lib/utils/format";
 
 /** 게시판 상단: 전체 건수 · 카테고리 탭 · 검색 (GET form — JS 없이 동작) */
 export function BoardToolbar({
@@ -50,7 +51,7 @@ export function BoardToolbar({
       )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
-          전체 <strong className="text-foreground">{total.toLocaleString()}</strong>건 ({page}/
+          전체 <strong className="text-foreground">{formatNumber(total)}</strong>건 ({page}/
           {totalPages} 페이지)
         </p>
         <form action={basePath} method="get" role="search" className="flex gap-2">

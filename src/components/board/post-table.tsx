@@ -5,7 +5,7 @@ import { SELECT_CELL_CLASS, SELECTABLE_ROW_CLASS } from "@/components/admin/bulk
 import { cn } from "@/lib/utils/cn";
 import { Badge, EmptyState } from "@/components/ui/feedback";
 import { getCategoryLabel } from "@/lib/config/boards";
-import { formatDate } from "@/lib/utils/format";
+import { formatDate, formatNumber } from "@/lib/utils/format";
 import type { BoardKey, PostSummary } from "@/types";
 
 /** 게시글 목록 (공개/관리자 공용) */
@@ -110,7 +110,7 @@ export function PostTable({
                 </td>
                 <td className="px-1 pb-4 text-xs text-muted-foreground tabular-nums sm:py-4 sm:text-center sm:text-sm">
                   <span className="mx-1 sm:hidden">· 조회</span>
-                  {post.viewCount.toLocaleString()}
+                  {formatNumber(post.viewCount)}
                 </td>
               </tr>
             );
