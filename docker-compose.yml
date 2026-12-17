@@ -1,9 +1,12 @@
-# 로컬 시험·운영용:  docker compose up -d --build
+# 운영:  docker compose pull && docker compose up -d     (미리 빌드한 이미지 사용)
+# 로컬 시험:  docker compose up -d --build                (PC 에서 직접 빌드)
 # 설정은 .env 에서 읽는다. (cp .env.example .env 후 AUTH_SECRET·ADMIN_PASSWORD 등 수정)
 services:
   web:
+    # 운영 서버: GitHub Actions 가 만든 이미지를 받아 쓴다 → docker compose pull && docker compose up -d
+    # PC 에서 작업 브랜치를 시험할 때: 직접 빌드한다 → docker compose up -d --build
+    image: ghcr.io/mintball9543/ccnc-web:latest
     build: .
-    image: ccnc-web:latest
     restart: unless-stopped
     env_file: .env
     environment:

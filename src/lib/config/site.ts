@@ -13,7 +13,12 @@ export const siteConfig = {
   abbreviation: "CCNC",
   description:
     "충청남도 탄소중립지원센터는 「기후위기 대응을 위한 탄소중립·녹색성장 기본법」에 따라 지역의 탄소중립 정책 수립과 이행을 지원합니다.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  /**
+   * 사이트 주소. SITE_URL 은 서버를 켤 때 읽고(미리 빌드한 Docker 이미지용),
+   * NEXT_PUBLIC_SITE_URL 은 빌드할 때 코드에 들어간다(npm run build·dev). Docker 시작 스크립트는
+   * .env 의 NEXT_PUBLIC_SITE_URL 을 SITE_URL 로 넘겨 주므로 .env 는 그대로 두면 된다.
+   */
+  url: process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   locale: "ko_KR",
   /**
    * 연락처 기본값 — 실제 값은 관리자 > 기관 정보에서 입력한다(DB 우선).
