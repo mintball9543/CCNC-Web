@@ -4,6 +4,7 @@
  * 사진(본문·메인 비주얼·팝업·관련 사이트 로고 등)은 DB 어딘가의 글자에 `/files/{id}` 로만 남는다.
  * 그래서 모든 표의 글자 칸에서 `/files/{id}` 를 모아, 어디에도 나오지 않는 파일을 '안 쓰는 파일'로 본다.
  * 게시글에 연결된 첨부파일(postId 있음)은 본문에 주소가 없어도 쓰는 파일이다. (ISSUES.md TECH-020)
+ * 업로드 폴더에 있지만 DB(files 표)에 기록이 없는 파일도 아무도 가리킬 수 없으므로 정리 대상이다.
  */
 
 /** 이 표들의 글자는 '사용'이 아니므로 찾지 않는다 (작업 기록의 접속 경로, 업로드 목록 자체 등) */
@@ -46,5 +47,26 @@ export function selectUnusedFiles<T extends UploadRecord>(
 ): T[] {
   return files.filter(
     (f) => f.postId === null && !referenced.has(f.id) && now - f.createdAt >= graceMs,
+  );
+}
+
+/** 업로드가 저장하는 파일 이름 모양 (무작위 + 확장자, storage.ts) — 이 모양이 아닌 파일은 건드리지 않는다 */
+const STORAGE_KEY = /^[a-z0-9]+\.[a-z0-9]+$/i;
+
+export interface UploadDirEntry {
+  name: string;
+  /** 마지막 수정 시각 (ms) */
+  mtimeMs: number;
+}
+
+/** 업로드 폴더에 있지만 DB 에 기록이 없고 여유 시간이 지난 파일 */
+export function selectStrayUploads<T extends UploadDirEntry>(
+  entries: readonly T[],
+  knownKeys: ReadonlySet<string>,
+  now: number,
+  graceMs = UNUSED_GRACE_MS,
+): T[] {
+  return entries.filter(
+    (e) => STORAGE_KEY.test(e.name) && !knownKeys.has(e.name) && now - e.mtimeMs >= graceMs,
   );
 }

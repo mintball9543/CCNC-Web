@@ -3,14 +3,20 @@
  *
  * 바꾸거나 지운 본문 사진·메인 비주얼·팝업 사진, 글을 저장하지 않고 남은 첨부파일처럼
  * DB 어디에서도 `/files/{id}` 로 가리키지 않고 게시글에도 연결되지 않은 파일을 지운다.
+ * DB 기록 없이 업로드 폴더에만 남은 파일(저장 이름 모양인 것)도 지운다.
  * 올린 지 하루가 안 된 파일은 작성 중일 수 있어 남긴다. (ISSUES.md TECH-020)
  * Docker 에서는 하루 한 번 백업이 끝난 뒤 실행된다(지운 파일은 그 백업에 남아 있다).
  */
 import { loadedEnv } from "../src/lib/env/load-cli";
-import { rm } from "node:fs/promises";
+import { readdir, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { createClient } from "@libsql/client";
-import { collectFileRefs, IGNORED_TABLES, selectUnusedFiles } from "../src/lib/uploads/unused";
+import {
+  collectFileRefs,
+  IGNORED_TABLES,
+  selectStrayUploads,
+  selectUnusedFiles,
+} from "../src/lib/uploads/unused";
 
 void loadedEnv;
 const dryRun = process.argv.includes("--dry-run");
@@ -43,6 +49,31 @@ async function referencedFileIds(): Promise<Set<number>> {
   return collectFileRefs(texts);
 }
 
+/** DB 기록 없이 업로드 폴더에만 있는 파일 정리 */
+async function cleanupStrayUploads(knownKeys: Set<string>) {
+  let names: string[];
+  try {
+    names = await readdir(uploadDir);
+  } catch {
+    return; // 업로드 폴더가 아직 없음
+  }
+  const entries = [];
+  for (const name of names) {
+    const info = await stat(path.join(uploadDir, name)).catch(() => null);
+    if (info?.isFile()) entries.push({ name, mtimeMs: info.mtimeMs, size: info.size });
+  }
+  const stray = selectStrayUploads(entries, knownKeys, Date.now());
+  if (stray.length === 0) return;
+  const total = stray.reduce((sum, e) => sum + e.size, 0);
+  console.log(
+    `• DB 기록 없는 업로드 파일 ${stray.length}개 (${(total / 1024 / 1024).toFixed(1)}MB)${dryRun ? " — 확인만 (--dry-run)" : " 삭제"}`,
+  );
+  for (const e of stray) {
+    console.log(`  ${e.name}`);
+    if (!dryRun) await rm(path.join(uploadDir, e.name), { force: true });
+  }
+}
+
 async function main() {
   const referenced = await referencedFileIds();
   const result = await client.execute(
@@ -56,6 +87,7 @@ async function main() {
     postId: r.post_id === null ? null : Number(r.post_id),
     createdAt: Number(r.created_at) * 1000,
   }));
+  await cleanupStrayUploads(new Set(files.map((f) => f.storageKey)));
   const unused = selectUnusedFiles(files, referenced, Date.now());
   if (unused.length === 0) {
     console.log("• 안 쓰는 업로드 파일 없음");

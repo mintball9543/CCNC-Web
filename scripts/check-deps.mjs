@@ -9,7 +9,9 @@ import path from "node:path";
 const root = process.cwd();
 const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
 const names = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
-const missing = names.filter((name) => !existsSync(path.join(root, "node_modules", name, "package.json")));
+const missing = names.filter(
+  (name) => !existsSync(path.join(root, "node_modules", name, "package.json")),
+);
 
 if (missing.length > 0) {
   console.error("\n✖ 설치되지 않은 패키지가 있습니다:");
