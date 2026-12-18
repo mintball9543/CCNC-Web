@@ -233,7 +233,8 @@ export function CenterWorkAreas({ committee }: { committee: CommitteeMember[] })
         </ul>
       </section>
 
-      <LocalCenters />
+      {/* 시/군 탄소중립지원센터 산하기관은 아니므로, 조직도에서는 제외 */}
+      {/* <LocalCenters /> */}
 
       <section aria-labelledby="committee-heading">
         <h2 id="committee-heading" className="mb-4 text-xl font-bold">
