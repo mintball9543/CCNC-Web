@@ -112,7 +112,12 @@ describe("orgMemberSchema 함께 맡은 소속", () => {
 });
 
 describe("relatedSiteSchema 소개", () => {
-  const base = { name: "탄소중립녹색성장위원회", url: "https://www.2050cnc.go.kr", sortOrder: "0" };
+  const base = {
+    name: "탄소중립녹색성장위원회",
+    url: "https://www.2050cnc.go.kr",
+    category: "government",
+    sortOrder: "0",
+  };
 
   it("소개는 선택 — 비우면 null", () => {
     expect(relatedSiteSchema.parse(base).description).toBeNull();
@@ -126,5 +131,15 @@ describe("relatedSiteSchema 소개", () => {
     expect(relatedSiteSchema.safeParse({ ...base, description: "가".repeat(201) }).success).toBe(
       false,
     );
+  });
+});
+
+describe("relatedSiteSchema 유형", () => {
+  const base = { name: "충남연구원", url: "https://www.cni.re.kr/", sortOrder: "0" };
+
+  it("정해진 유형만 받는다", () => {
+    expect(relatedSiteSchema.parse({ ...base, category: "chungnam" }).category).toBe("chungnam");
+    expect(relatedSiteSchema.safeParse({ ...base, category: "없는유형" }).success).toBe(false);
+    expect(relatedSiteSchema.safeParse(base).success).toBe(false);
   });
 });

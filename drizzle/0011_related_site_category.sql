@@ -1,0 +1,1 @@
+ALTER TABLE `related_sites` ADD `category` text DEFAULT 'etc' NOT NULL;

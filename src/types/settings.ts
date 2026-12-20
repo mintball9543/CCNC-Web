@@ -124,6 +124,8 @@ export interface RelatedSite {
   logoUrl: string | null;
   /** 한두 줄 소개 (선택) */
   description: string | null;
+  /** 유형 key (RELATED_SITE_CATEGORIES) */
+  category: string;
   isVisible: boolean;
   sortOrder: number;
   updatedAt?: Date;

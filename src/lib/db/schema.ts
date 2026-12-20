@@ -269,6 +269,8 @@ export const relatedSites = sqliteTable("related_sites", {
   logoUrl: text("logo_url"),
   /** 한두 줄 소개 (선택) — 센터소개 > 관련 사이트 페이지에 표시 */
   description: text("description"),
+  /** 유형 (src/lib/config/related-sites.ts RELATED_SITE_CATEGORIES 의 key) */
+  category: text("category").notNull().default("etc"),
   isVisible: integer("is_visible", { mode: "boolean" }).notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),
   ...timestamps,
