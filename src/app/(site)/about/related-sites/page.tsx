@@ -80,9 +80,9 @@ function CompactEntry({ site }: { site: RelatedSite }) {
       href={site.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex h-full items-center gap-3 rounded-xl border border-border bg-card px-3 py-3 transition hover:border-primary hover:shadow-sm"
+      className="group flex h-full flex-col gap-2.5 rounded-xl border border-border bg-card p-3 transition hover:border-primary hover:shadow-sm"
     >
-      <span className="flex h-12 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white px-2">
+      <span className="flex h-14 items-center justify-center overflow-hidden rounded-lg bg-white px-3 py-1.5">
         {site.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -95,17 +95,19 @@ function CompactEntry({ site }: { site: RelatedSite }) {
           <Globe className="size-6 text-ci-slate/60" aria-hidden />
         )}
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-medium group-hover:text-primary">{site.name}</span>
-        {site.description && (
-          <span className="block text-xs text-muted-foreground">{site.description}</span>
-        )}
-        <span className="block truncate text-xs text-primary">{siteHost(site.url)}</span>
+      <span className="flex min-w-0 flex-1 items-end justify-between gap-2">
+        <span className="min-w-0">
+          <span className="block font-medium group-hover:text-primary">{site.name}</span>
+          {site.description && (
+            <span className="block text-xs text-muted-foreground">{site.description}</span>
+          )}
+          <span className="block truncate text-xs text-primary">{siteHost(site.url)}</span>
+        </span>
+        <ExternalLink
+          className="size-4 shrink-0 text-muted-foreground group-hover:text-primary"
+          aria-hidden
+        />
       </span>
-      <ExternalLink
-        className="size-4 shrink-0 text-muted-foreground group-hover:text-primary"
-        aria-hidden
-      />
       <span className="sr-only"> (새 창)</span>
     </a>
   );
