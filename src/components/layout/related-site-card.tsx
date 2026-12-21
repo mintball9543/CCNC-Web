@@ -17,7 +17,13 @@ export function RelatedSiteCard({
       rel="noopener noreferrer"
       className="group flex h-full flex-col gap-2.5 rounded-lg border border-border bg-card p-3 transition hover:border-primary hover:shadow-md"
     >
-      <span className="flex aspect-[266/65] items-center justify-center overflow-hidden rounded bg-white px-2">
+      <span
+        className={
+          logoUrl
+            ? "flex aspect-[266/65] items-center justify-center overflow-hidden rounded bg-white px-2"
+            : "flex aspect-[266/65] items-center justify-center overflow-hidden rounded bg-gradient-to-br from-ci-navy to-primary px-2"
+        }
+      >
         {logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -27,7 +33,10 @@ export function RelatedSiteCard({
             className="max-h-full max-w-full object-contain"
           />
         ) : (
-          <span className="text-center text-sm font-bold text-ci-navy">{name}</span>
+          // 로고가 없으면 센터 색 바탕에 기관명을 흰 글자로
+          <span className="line-clamp-2 text-center text-sm leading-snug font-bold text-white">
+            {name}
+          </span>
         )}
       </span>
       <span className="flex items-center justify-center gap-1 text-center text-sm text-muted-foreground group-hover:text-foreground">

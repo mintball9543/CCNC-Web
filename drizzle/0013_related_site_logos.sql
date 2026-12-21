@@ -1,0 +1,44 @@
+-- 관련 사이트 로고 (2026-12-21, 각 기관 누리집 머리글·바닥글 로고). 로고가 아직 없는 항목에만 넣는다.
+-- 흰색 로고뿐인 곳(고양·플랜1.5·넥스트그룹·도약)과 로고 이미지가 없는 곳(기후시민의회P·네이버 블로그 2곳)은 기관명 글자로 표시.
+UPDATE `related_sites` SET `logo_url` = '/related-sites/cni.png' WHERE `logo_url` IS NULL AND `url` LIKE '%cni.re.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/cn-env-edu.png' WHERE `logo_url` IS NULL AND `url` LIKE '%env-edu.chungnam.go.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/jtencn.png' WHERE `logo_url` IS NULL AND `url` LIKE '%jtencn.org%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/cnltsc.png' WHERE `logo_url` IS NULL AND `url` LIKE '%cnltsc.org%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/nier-naccc.svg' WHERE `logo_url` IS NULL AND `url` LIKE '%nier.go.kr/naccc%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/seoulnetzero.png' WHERE `logo_url` IS NULL AND `url` LIKE '%seoulnetzero.si.re.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/netzerobusan.png' WHERE `logo_url` IS NULL AND `url` LIKE '%netzerobusan.re.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/dcnc.png' WHERE `logo_url` IS NULL AND `url` LIKE '%dcnc.or.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/ii-climate.png' WHERE `logo_url` IS NULL AND `url` LIKE '%climate.ii.re.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/gcea.png' WHERE `logo_url` IS NULL AND `url` LIKE '%gcea.or.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/ucnc.png' WHERE `logo_url` IS NULL AND `url` LIKE '%ucnc.or.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/ggeea.png' WHERE `logo_url` IS NULL AND `url` LIKE '%ggeea.or.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/gwd-gcnc.png' WHERE `logo_url` IS NULL AND `url` LIKE '%gcnc.re.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/ccnc-chungbuk.png' WHERE `logo_url` IS NULL AND `url` LIKE '%ccnc.chungbuk.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/jbcnc.png' WHERE `logo_url` IS NULL AND `url` LIKE '%jbcnc.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/jcan.png' WHERE `logo_url` IS NULL AND `url` LIKE '%jcan.or.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/gbcn.png' WHERE `logo_url` IS NULL AND `url` LIKE '%gbcn.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/gnnetzero.png' WHERE `logo_url` IS NULL AND `url` LIKE '%gnnetzero.or.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/jejunetzero.png' WHERE `logo_url` IS NULL AND `url` LIKE '%jejunetzero.re.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/nwgreen.png' WHERE `logo_url` IS NULL AND `url` LIKE '%nwgreen.or.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/eg21.png' WHERE `logo_url` IS NULL AND `url` LIKE '%eg21.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/cnyj.png' WHERE `logo_url` IS NULL AND `url` LIKE '%cnyj.or.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/ccnc-kangwon.png' WHERE `logo_url` IS NULL AND `url` LIKE '%ccnc.kangwon.ac.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/sc-cnsc-kangwon.png' WHERE `logo_url` IS NULL AND `url` LIKE '%sc-cnsc.kangwon.ac.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/cj-netzero.png' WHERE `logo_url` IS NULL AND `url` LIKE '%cj-netzero.org%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/jcncnetzero.png' WHERE `logo_url` IS NULL AND `url` LIKE '%jcncnetzero.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/mpcbzero.png' WHERE `logo_url` IS NULL AND `url` LIKE '%mpcbzero.or.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/gumi-gcnc.svg' WHERE `logo_url` IS NULL AND `url` LIKE '%gcnc.or.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/scnc.png' WHERE `logo_url` IS NULL AND `url` LIKE '%scnc.or.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/gcnsc-yu.png' WHERE `logo_url` IS NULL AND `url` LIKE '%gcnsc.yu.ac.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/ysnetzero.png' WHERE `logo_url` IS NULL AND `url` LIKE '%ysnetzero.com%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/climateaction.png' WHERE `logo_url` IS NULL AND `url` LIKE '%climateaction.re.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/ecpi.png' WHERE `logo_url` IS NULL AND `url` LIKE '%ecpi.or.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/localenergy.png' WHERE `logo_url` IS NULL AND `url` LIKE '%localenergy.or.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/igt.png' WHERE `logo_url` IS NULL AND `url` LIKE '%igt.or.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/energytransitionkorea.png' WHERE `logo_url` IS NULL AND `url` LIKE '%energytransitionkorea.org%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/forourclimate.svg' WHERE `logo_url` IS NULL AND `url` LIKE '%forourclimate.org%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/gesi.png' WHERE `logo_url` IS NULL AND `url` LIKE '%gesi.kr%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/climatemediahub.png' WHERE `logo_url` IS NULL AND `url` LIKE '%climatemediahub.com%';--> statement-breakpoint
+UPDATE `related_sites` SET `logo_url` = '/related-sites/dji.png' WHERE `logo_url` IS NULL AND `url` LIKE '%dji.re.kr%';--> statement-breakpoint
+-- 의정부시(신한대 shinhan.ac.kr/cnsc)·원주시(상지대 sangji.ac.kr/netzero) 센터 주소가 404라 뺀다 (2026-12-21 확인)
+DELETE FROM `related_sites` WHERE `url` IN ('https://www.shinhan.ac.kr/cnsc', 'https://www.sangji.ac.kr/netzero');

@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Globe } from "lucide-react";
 import { RelatedSiteEntry, siteHost } from "@/components/layout/related-site-entry";
 import { EmptyState } from "@/components/ui/feedback";
 import { groupRelatedSites, type RelatedSiteCategory } from "@/lib/config/related-sites";
@@ -11,7 +11,7 @@ export const metadata = navMetadata(
   "충청남도 탄소중립지원센터와 관련된 기관 사이트를 유형별로 모았습니다.",
 );
 
-/** 수가 많고 로고가 거의 없는 유형은 이름·주소만 짧게 나열한다 */
+/** 수가 많은 탄소중립지원센터는 작은 로고와 이름·주소만 짧게 나열한다 */
 const COMPACT: RelatedSiteCategory[] = ["regional-center", "local-center"];
 
 /**
@@ -80,9 +80,22 @@ function CompactEntry({ site }: { site: RelatedSite }) {
       href={site.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex h-full items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 transition hover:border-primary hover:shadow-sm"
+      className="group flex h-full items-center gap-3 rounded-xl border border-border bg-card px-3 py-3 transition hover:border-primary hover:shadow-sm"
     >
-      <span className="min-w-0">
+      <span className="flex h-12 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white px-2">
+        {site.logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={site.logoUrl}
+            alt=""
+            loading="lazy"
+            className="max-h-full max-w-full object-contain"
+          />
+        ) : (
+          <Globe className="size-6 text-ci-slate/60" aria-hidden />
+        )}
+      </span>
+      <span className="min-w-0 flex-1">
         <span className="block font-medium group-hover:text-primary">{site.name}</span>
         {site.description && (
           <span className="block text-xs text-muted-foreground">{site.description}</span>
