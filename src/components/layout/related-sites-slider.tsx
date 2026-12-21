@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { groupRelatedSites } from "@/lib/config/related-sites";
+import { cn } from "@/lib/utils/cn";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { canScroll, nextScrollLeft } from "@/lib/utils/carousel-scroll";
 import type { RelatedSite } from "@/types";
@@ -16,6 +18,7 @@ const INTERVAL_MS = 3500;
  * 이전·다음 버튼이나 손가락으로 밀어 넘겨볼 수 있다.
  * 마우스를 올리거나 키보드로 들어오면, 또는 직접 넘긴 직후에는 자동 넘김을 잠시 멈춘다.
  * 정지 버튼으로 끌 수 있고 '동작 줄이기' 설정 시에는 자동으로 넘기지 않는다.
+ * 유형이 둘 이상이면 제목 아래 유형 단추(전체·충남 기관·단체 …)로 골라 볼 수 있다.
  */
 export function RelatedSitesSlider({
   sites,
@@ -31,6 +34,21 @@ export function RelatedSitesSlider({
   const [paused, setPaused] = useState(false);
   const [holding, setHolding] = useState(false);
   const reducedMotion = useReducedMotion();
+  const groups = useMemo(() => groupRelatedSites(sites), [sites]);
+  const [category, setCategory] = useState<string | null>(null);
+  const shown = useMemo(
+    () =>
+      category
+        ? (groups.find((g) => g.key === category)?.sites ?? [])
+        : groups.flatMap((g) => g.sites),
+    [category, groups],
+  );
+
+  const choose = (key: string | null) => {
+    setCategory(key);
+    trackRef.current?.scrollTo({ left: 0 });
+    lastTouchedAt.current = Date.now();
+  };
 
   useEffect(() => {
     const el = trackRef.current;
@@ -40,7 +58,7 @@ export function RelatedSitesSlider({
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [sites.length]);
+  }, [shown.length]);
 
   const move = useCallback(
     (direction: 1 | -1) => {
@@ -126,6 +144,18 @@ export function RelatedSitesSlider({
           </div>
         )}
       </div>
+      {groups.length > 1 && (
+        <div className="-mt-2 mb-5 flex flex-wrap gap-2" role="group" aria-label="관련 사이트 유형">
+          <CategoryButton active={category === null} onClick={() => choose(null)}>
+            전체
+          </CategoryButton>
+          {groups.map((g) => (
+            <CategoryButton key={g.key} active={category === g.key} onClick={() => choose(g.key)}>
+              {g.label}
+            </CategoryButton>
+          ))}
+        </div>
+      )}
       <ul
         ref={trackRef}
         className="relative flex snap-x snap-mandatory [scrollbar-width:none] gap-3 overflow-x-auto [&::-webkit-scrollbar]:hidden"
@@ -139,7 +169,7 @@ export function RelatedSitesSlider({
         onTouchStart={touched}
         onWheel={touched}
       >
-        {sites.map((site) => (
+        {shown.map((site) => (
           <li
             key={site.id}
             className="shrink-0 basis-[calc((100%-0.75rem)/2)] snap-start sm:basis-[calc((100%-1.5rem)/3)] lg:basis-[calc((100%-3rem)/5)]"
@@ -167,6 +197,32 @@ function SliderButton({
       onClick={onClick}
       aria-label={label}
       className="rounded-full border border-border bg-card p-2 text-muted-foreground transition hover:border-primary hover:text-foreground"
+    >
+      {children}
+    </button>
+  );
+}
+
+function CategoryButton({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "rounded-full border px-3.5 py-1.5 text-sm transition",
+        active
+          ? "border-primary bg-primary text-primary-foreground"
+          : "border-border bg-card text-muted-foreground hover:border-primary hover:text-foreground",
+      )}
     >
       {children}
     </button>

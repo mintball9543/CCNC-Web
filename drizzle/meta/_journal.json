@@ -78,6 +78,27 @@
       "when": 1796638261983,
       "tag": "0010_related_site_description",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1797810621476,
+      "tag": "0011_related_site_category",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1797811660319,
+      "tag": "0012_related_site_daejeon",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1797814923951,
+      "tag": "0013_related_site_logos",
+      "breakpoints": true
     }
   ]
 }

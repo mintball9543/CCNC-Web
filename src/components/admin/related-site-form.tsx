@@ -4,12 +4,13 @@ import { useActionState, useState, type ComponentProps } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Alert } from "@/components/ui/feedback";
-import { Checkbox, Field, Input, Textarea } from "@/components/ui/form";
+import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Fresh } from "@/components/ui/fresh";
 import { RelatedSiteCard } from "@/components/layout/related-site-card";
 import { RelatedSiteEntry } from "@/components/layout/related-site-entry";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { saveRelatedSiteAction } from "@/lib/actions/content.actions";
+import { DEFAULT_RELATED_SITE_CATEGORY, RELATED_SITE_CATEGORIES } from "@/lib/config/related-sites";
 import { initialActionState, type RelatedSite } from "@/types";
 import { ImageUploadField } from "./image-upload-field";
 
@@ -44,6 +45,27 @@ function RelatedSiteFormInner({ site }: { site?: RelatedSite }) {
             onChange={(e) => setName(e.target.value)}
             required
           />
+        </Field>
+        <Field
+          label="유형"
+          htmlFor="category"
+          required
+          errors={err("category")}
+          hint="홈페이지에서 이 유형끼리 묶어 보여 줍니다."
+        >
+          <Select
+            id="category"
+            name="category"
+            defaultValue={site?.category ?? DEFAULT_RELATED_SITE_CATEGORY}
+            required
+            className="max-w-xs"
+          >
+            {RELATED_SITE_CATEGORIES.map((c) => (
+              <option key={c.key} value={c.key}>
+                {c.label}
+              </option>
+            ))}
+          </Select>
         </Field>
         <Field
           label="사이트 주소"

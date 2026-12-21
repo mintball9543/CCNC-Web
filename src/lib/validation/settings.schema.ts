@@ -4,6 +4,7 @@ import {
   KEY_FIGURE_LIMITS as KF,
   type KeyFigureKey,
 } from "@/lib/content/home-key-figures";
+import { RELATED_SITE_CATEGORY_KEYS } from "@/lib/config/related-sites";
 import { checkbox, optionalLink, optionalText } from "./common";
 
 const text = (max: number) => z.string().trim().max(max, `${max}자 이내로 입력하세요.`).default("");
@@ -246,6 +247,7 @@ export const relatedSiteSchema = z.object({
     .max(200, "소개는 200자 이내로 입력하세요.")
     .nullish()
     .transform((v) => (v ? v : null)),
+  category: z.enum(RELATED_SITE_CATEGORY_KEYS, { error: "유형을 고르세요." }),
   isVisible: checkbox,
   sortOrder: order,
 });
