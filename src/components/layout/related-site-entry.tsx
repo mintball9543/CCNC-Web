@@ -1,4 +1,4 @@
-import { ExternalLink, Globe } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import type { RelatedSite } from "@/types";
 
 /** 주소에서 도메인만 (보여 주기용) */
@@ -26,7 +26,13 @@ export function RelatedSiteEntry({
       rel="noopener noreferrer"
       className="group flex h-full flex-col gap-4 rounded-2xl border border-border bg-card p-5 transition hover:border-primary hover:shadow-md"
     >
-      <span className="flex aspect-[266/65] items-center justify-center overflow-hidden rounded-lg bg-white px-3">
+      <span
+        className={
+          site.logoUrl
+            ? "flex aspect-[266/65] items-center justify-center overflow-hidden rounded-lg bg-white px-3"
+            : "flex aspect-[266/65] items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-ci-navy to-primary px-3"
+        }
+      >
         {site.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -36,8 +42,10 @@ export function RelatedSiteEntry({
             className="max-h-full max-w-full object-contain"
           />
         ) : (
-          // 로고가 없으면 바로 아래 기관명과 겹치지 않도록 아이콘만 표시
-          <Globe className="size-7 text-ci-slate/60" aria-hidden />
+          // 로고가 없으면 센터 색 바탕에 기관명을 흰 글자로
+          <span className="line-clamp-2 text-center text-base leading-snug font-bold text-white">
+            {site.name}
+          </span>
         )}
       </span>
       <span className="flex flex-1 flex-col gap-1.5">

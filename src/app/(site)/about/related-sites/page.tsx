@@ -1,4 +1,4 @@
-import { ExternalLink, Globe } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { RelatedSiteEntry, siteHost } from "@/components/layout/related-site-entry";
 import { EmptyState } from "@/components/ui/feedback";
 import { groupRelatedSites, type RelatedSiteCategory } from "@/lib/config/related-sites";
@@ -82,7 +82,13 @@ function CompactEntry({ site }: { site: RelatedSite }) {
       rel="noopener noreferrer"
       className="group flex h-full flex-col gap-2.5 rounded-xl border border-border bg-card p-3 transition hover:border-primary hover:shadow-sm"
     >
-      <span className="flex h-14 items-center justify-center overflow-hidden rounded-lg bg-white px-3 py-1.5">
+      <span
+        className={
+          site.logoUrl
+            ? "flex h-14 items-center justify-center overflow-hidden rounded-lg bg-white px-3 py-1.5"
+            : "flex h-14 items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-ci-navy to-primary px-3 py-1.5"
+        }
+      >
         {site.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -92,7 +98,9 @@ function CompactEntry({ site }: { site: RelatedSite }) {
             className="max-h-full max-w-full object-contain"
           />
         ) : (
-          <Globe className="size-6 text-ci-slate/60" aria-hidden />
+          <span className="line-clamp-2 text-center text-sm leading-snug font-bold text-white">
+            {site.name}
+          </span>
         )}
       </span>
       <span className="flex min-w-0 flex-1 items-end justify-between gap-2">
