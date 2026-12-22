@@ -10,7 +10,7 @@ describe("visibleBoardKeys", () => {
   it("모든 메뉴가 보이면 게시판 전체", () => {
     expect(visibleBoardKeys(mainNavigation)).toEqual([
       "notice",
-      "center-news",
+      "policy-brief",
       "gallery",
       "press",
       "archive",

@@ -8,10 +8,10 @@ export const boards: Record<BoardKey, BoardDefinition> = {
     description: "센터 운영 및 사업 관련 공지사항입니다.",
     layout: "list",
   },
-  "center-news": {
-    key: "center-news",
-    title: "센터소식",
-    description: "센터 운영과 사업 추진 소식을 전해드립니다.",
+  "policy-brief": {
+    key: "policy-brief",
+    title: "정책브리프",
+    description: "센터의 정책 연구와 활동 결과를 정리한 보고서를 제공합니다.",
     layout: "list",
   },
   gallery: {

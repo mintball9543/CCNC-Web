@@ -66,7 +66,7 @@ export const mainNavigation: NavSection[] = [
     href: "/news/notice",
     items: [
       { title: "공지사항", href: "/news/notice" },
-      { title: "센터소식", href: "/news/center-news" },
+      { title: "정책브리프", href: "/news/policy-brief" },
       { title: "활동 갤러리", href: "/news/gallery" },
       { title: "보도자료", href: "/news/press" },
       { title: "자료실", href: "/news/archive" },
