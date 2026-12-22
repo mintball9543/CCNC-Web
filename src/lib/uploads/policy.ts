@@ -1,10 +1,13 @@
 /**
  * 업로드 허용 정책 — 확장자 + 파일 시그니처(매직 바이트) 이중 검사.
- * SVG·HTML 등 스크립트 실행 가능 형식은 허용하지 않는다.
+ * HTML 등 스크립트 실행 가능 형식은 허용하지 않는다. SVG 는 로고(kind "logo")로만,
+ * 내용 검사(svg.ts)를 거쳐 받는다.
  */
-export type UploadKind = "image" | "attachment";
+import { findSvgProblem } from "./svg";
 
-type Signature = "jpeg" | "png" | "gif" | "webp" | "pdf" | "cfb" | "zip" | "text";
+export type UploadKind = "image" | "logo" | "attachment";
+
+type Signature = "jpeg" | "png" | "gif" | "webp" | "pdf" | "cfb" | "zip" | "text" | "svg";
 
 interface TypeRule {
   mime: string;
@@ -19,6 +22,12 @@ export const IMAGE_TYPES: Record<string, TypeRule> = {
   png: { mime: "image/png", signature: "png", previewable: true },
   gif: { mime: "image/gif", signature: "gif", previewable: true },
   webp: { mime: "image/webp", signature: "webp", previewable: true },
+};
+
+/** 관련 사이트 로고 — 사진 형식 + SVG */
+export const LOGO_TYPES: Record<string, TypeRule> = {
+  ...IMAGE_TYPES,
+  svg: { mime: "image/svg+xml; charset=utf-8", signature: "svg", previewable: true },
 };
 
 export const ATTACHMENT_TYPES: Record<string, TypeRule> = {
@@ -49,8 +58,15 @@ export const ATTACHMENT_TYPES: Record<string, TypeRule> = {
   csv: { mime: "text/csv; charset=utf-8", signature: "text", previewable: false },
 };
 
+const TYPES_BY_KIND: Record<UploadKind, Record<string, TypeRule>> = {
+  image: IMAGE_TYPES,
+  logo: LOGO_TYPES,
+  attachment: ATTACHMENT_TYPES,
+};
+
 export const MAX_UPLOAD_BYTES: Record<UploadKind, number> = {
   image: 10 * 1024 * 1024,
+  logo: 10 * 1024 * 1024,
   attachment: 50 * 1024 * 1024,
 };
 
@@ -60,8 +76,7 @@ export function getExtension(fileName: string): string {
 }
 
 export function getTypeRule(fileName: string, kind: UploadKind): TypeRule | undefined {
-  const table = kind === "image" ? IMAGE_TYPES : ATTACHMENT_TYPES;
-  return table[getExtension(fileName)];
+  return TYPES_BY_KIND[kind][getExtension(fileName)];
 }
 
 export function isPreviewable(fileName: string): boolean {
@@ -71,8 +86,8 @@ export function isPreviewable(fileName: string): boolean {
 const startsWith = (bytes: Uint8Array, sig: number[], offset = 0) =>
   sig.every((b, i) => bytes[offset + i] === b);
 
-/** 파일 앞부분 바이트로 실제 형식 확인 */
-export function matchesSignature(bytes: Uint8Array, signature: Signature): boolean {
+/** 파일 내용으로 실제 형식 확인 (SVG 는 findSvgProblem 으로 따로 검사) */
+export function matchesSignature(bytes: Uint8Array, signature: Exclude<Signature, "svg">): boolean {
   switch (signature) {
     case "jpeg":
       return startsWith(bytes, [0xff, 0xd8, 0xff]);
@@ -103,13 +118,13 @@ export type UploadCheck =
 export function checkUpload(
   fileName: string,
   size: number,
-  head: Uint8Array,
+  bytes: Uint8Array,
   kind: UploadKind,
 ): UploadCheck {
   const extension = getExtension(fileName);
   const rule = getTypeRule(fileName, kind);
   if (!rule) {
-    const allowed = Object.keys(kind === "image" ? IMAGE_TYPES : ATTACHMENT_TYPES).join(", ");
+    const allowed = Object.keys(TYPES_BY_KIND[kind]).join(", ");
     return { ok: false, error: `허용되지 않는 파일 형식입니다. (허용: ${allowed})` };
   }
   if (size === 0) return { ok: false, error: "빈 파일은 올릴 수 없습니다." };
@@ -119,7 +134,10 @@ export function checkUpload(
       error: `파일 크기는 ${MAX_UPLOAD_BYTES[kind] / 1024 / 1024}MB 이하여야 합니다.`,
     };
   }
-  if (!matchesSignature(head, rule.signature)) {
+  if (rule.signature === "svg") {
+    const problem = findSvgProblem(bytes);
+    if (problem) return { ok: false, error: problem };
+  } else if (!matchesSignature(bytes, rule.signature)) {
     return { ok: false, error: "파일 내용이 확장자와 일치하지 않습니다." };
   }
   return { ok: true, mime: rule.mime, extension };
