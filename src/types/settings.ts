@@ -105,6 +105,8 @@ export interface StatHighlight {
 
 export interface HeroSlide {
   id: number;
+  /** 배경 영상 (코드 고정 영상만 사용, src/lib/config/hero-videos.ts). imageUrl 은 포스터 */
+  videoUrl?: string;
   imageUrl: string;
   imageAlt: string;
   title: string;

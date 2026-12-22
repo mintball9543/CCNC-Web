@@ -2,6 +2,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { isVisibleHref } from "@/lib/config/menu-visibility";
 import { mainNavigation } from "@/lib/config/navigation";
+import { HERO_VIDEOS } from "@/lib/config/hero-videos";
 import { siteConfig } from "@/lib/config/site";
 import { getActiveHeroSlides } from "@/lib/queries/site";
 import type { NavSection } from "@/types";
@@ -9,18 +10,19 @@ import { HeroCarousel } from "./hero-carousel";
 
 const TITLE = "도민과 함께 만드는 충남의 탄소중립";
 
-/** 메인 비주얼 — 관리자 > 메인 비주얼에 사진이 있으면 슬라이드, 없으면 CI 패턴 */
+/** 메인 비주얼 — 배경 영상(코드 고정) 뒤에 관리자 > 메인 비주얼 사진을 이어서 슬라이드. 둘 다 없으면 CI 패턴 */
 export async function HeroSection({ navigation }: { navigation: NavSection[] }) {
   const showGallery = navigation.some((s) => s.items.some((i) => i.href === "/news/gallery"));
   // 활동 갤러리를 숨기면 갤러리 글과 연동된 사진은 빼고,
   // 그 밖의 사진은 '자세히 보기'가 숨긴 메뉴로 가면 링크만 뺀다
-  const slides = (await getActiveHeroSlides())
+  const photos = (await getActiveHeroSlides())
     .filter((slide) => showGallery || slide.postId === null)
     .map((slide) =>
       slide.linkUrl && !isVisibleHref(slide.linkUrl, navigation, mainNavigation)
         ? { ...slide, linkUrl: null }
         : slide,
     );
+  const slides = [...HERO_VIDEOS, ...photos];
   // 기본 화면 버튼도 메뉴 표시 설정을 따른다 (숨긴 메뉴로 가는 버튼은 빼거나 보이는 첫 메뉴로)
   const businessHref = navigation.find((s) => s.key === "business")?.href;
   if (slides.length > 0) {

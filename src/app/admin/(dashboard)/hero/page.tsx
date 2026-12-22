@@ -14,7 +14,7 @@ export default function HeroAdminPage() {
     <>
       <AdminPageHeader
         title="메인 상단 대표 사진"
-        description="메인 화면 상단 슬라이드 사진입니다. 직접 올리거나 활동 갤러리 게시글에서 가져올 수 있고, 갤러리 글쓰기에서 '메인 비주얼에도 표시'를 선택해도 추가됩니다. 사진이 없으면 기본 디자인이 표시됩니다."
+        description="메인 화면 상단 슬라이드 사진입니다. 직접 올리거나 활동 갤러리 게시글에서 가져올 수 있고, 갤러리 글쓰기에서 '메인 비주얼에도 표시'를 선택해도 추가됩니다. 메인 화면에서는 기본 배경 영상 5개(풍력·해상풍력·갯벌·초록 잎·태양광)가 먼저 나오고, 여기 사진이 그 뒤에 이어집니다."
         actions={
           <ButtonLink href="/admin/hero/new">
             <Plus className="size-4" aria-hidden />
