@@ -46,7 +46,7 @@ export default function NewsClipsAdminPage(props: PageProps<"/admin/news-clips">
     <>
       <AdminPageHeader
         title="기후·탄소 뉴스"
-        description="등록한 출처에서 기후·탄소 관련 글을 하루 네 번 가져옵니다. 검토해 게시한 글만 홈페이지에 나옵니다."
+        description="등록한 출처에서 기후·탄소 관련 글을 한 시간마다 가져옵니다. 검토해 게시한 글만 홈페이지에 나옵니다."
         actions={
           <ButtonLink href={`${BASE}/sources`} variant="secondary">
             <Rss className="size-4" aria-hidden />

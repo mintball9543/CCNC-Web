@@ -63,6 +63,12 @@ describe("기후에너지환경부 보도자료", () => {
     ]);
   });
 
+  it("쿠키 없이 읽으면 붙는 세션 값(;jsessionid)을 뺀다", () => {
+    const base = "https://www.mcee.go.kr/";
+    const withSession = list.replace("read.do?", "read.do;jsessionid=Hsw-Xc_q7.mehome2?");
+    expect(parseMceeList(withSession, base)).toEqual(parseMceeList(list, base));
+  });
+
   it("표가 없으면(화면 개편) null, 본문 앞부분을 읽는다", () => {
     expect(parseMceeList("<p>점검 중</p>", "https://www.mcee.go.kr/")).toBeNull();
     expect(parseMceeExcerpt('<div class="view_con"><p>본문</p><p>다음</p></div>')).toBe(

@@ -55,7 +55,8 @@ export CACHE_REFRESH_TOKEN
   "
 ) &
 
-# 기후·탄소 뉴스 수집: 켠 지 1분 뒤와 그 뒤 6시간마다(NEWS_COLLECT_INTERVAL 초) 등록된 출처를 읽는다.
+# 기후·탄소 뉴스 수집: 켠 지 1분 뒤와 그 뒤 1시간마다(NEWS_COLLECT_INTERVAL 초) 등록된 출처를 읽는다.
+# (언론사 RSS 에는 최근 글 50개만 있어, 글이 많은 곳은 두 시간이면 밀려난다)
 # 가져온 글은 관리자가 검토해 게시하기 전까지 홈페이지에 나오지 않는다. (ISSUES.md FEAT-021)
 (
   sleep 60
@@ -72,7 +73,7 @@ export CACHE_REFRESH_TOKEN
         })
         .catch((e) => console.error('! 뉴스 수집 실패', e.message));
     " || true
-    sleep "${NEWS_COLLECT_INTERVAL:-21600}"
+    sleep "${NEWS_COLLECT_INTERVAL:-3600}"
   done
 ) &
 

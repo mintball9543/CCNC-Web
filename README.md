@@ -76,7 +76,7 @@ docker compose down           # 중지 (데이터는 남음)
 - 백업(자동): 컨테이너가 시작할 때(마이그레이션 전)와 실행 중 하루에 한 번 DB 를 `ccnc-YYYYMMDD-HHmmss-start|daily.db` 로, 사진·첨부파일(`/app/data/uploads`) 전체를 `ccnc-uploads-YYYYMMDD-HHmmss-start|daily.tar.gz` 로 백업합니다. 컨테이너의 `/app/backups` 가 PC(서버)의 **`./backups` 폴더**와 연결되어 있어 백업 파일이 바로 남습니다. DB 는 최근 30개(`BACKUP_KEEP`), 업로드 묶음은 크기가 커서 최근 7개(`UPLOAD_BACKUP_KEEP`)만 유지합니다. 주기는 `BACKUP_INTERVAL` 초로 조정합니다.
 - 서버에서 내려받기: `./backups` 폴더에서 가장 최근의 `ccnc-*.db` 와 `ccnc-uploads-*.tar.gz` 두 파일을 받으면 됩니다(예: `scp 사용자@서버:~/CCNC-Web/backups/ccnc-uploads-…tar.gz .`, 또는 SFTP 프로그램).
 - 백업(지금 바로): `docker compose exec web node scripts/backup-db.mjs manual` → `./backups/ccnc-…-manual.db`, `./backups/ccnc-uploads-…-manual.tar.gz`
-- 기후·탄소 뉴스 수집(자동): 컨테이너를 켠 지 1분 뒤와 그 뒤 6시간마다 등록된 출처를 읽습니다(`NEWS_COLLECT_INTERVAL` 초로 조정). 서버에서 외부 사이트로 나가는 접속이 필요합니다. 결과는 `docker compose logs web` 의 `뉴스 수집` 줄에 남습니다.
+- 기후·탄소 뉴스 수집(자동): 컨테이너를 켠 지 1분 뒤와 그 뒤 1시간마다 등록된 출처를 읽습니다(`NEWS_COLLECT_INTERVAL` 초로 조정). 서버에서 외부 사이트로 나가는 접속이 필요합니다. 결과는 `docker compose logs web` 의 `뉴스 수집` 줄에 남습니다.
 - 안 쓰는 사진·첨부 정리(자동): 하루 한 번 백업이 끝난 뒤, 어디에도 쓰이지 않는 업로드 파일(바꾸거나 지운 사진, 저장 안 한 첨부. 올린 지 하루 지난 것만)을 지웁니다. 지운 파일은 그 백업 묶음에 남습니다. 지울 목록만 보려면 `docker compose exec web node dist-scripts/cleanup-uploads.cjs --dry-run`
 - DB 되돌리기: `docker compose cp ./backups/<파일>.db web:/app/data/ccnc.db` 후 `docker compose up -d --force-recreate web` (위 '기존 DB 를 넣으려면'과 같음)
 - 사진·첨부 되돌리기: `tar -xzf ./backups/<파일>.tar.gz` 로 `uploads/` 폴더를 푼 뒤 `docker compose cp ./uploads/. web:/app/data/uploads/` 후 `docker compose restart web` (Windows 10 이상도 `tar` 명령이 있습니다)
@@ -187,7 +187,7 @@ GNB·모바일 메뉴·LNB·브레드크럼·페이지 제목·sitemap.xml이 �
 | 숫자로 보는 센터   | 메인 화면 주요 실적 수치(항목·수치·단위·기준)                                                                                                                                                                               |
 | 도표 관리          | 표에 수치 입력 → 막대/누적/선 도표 자동 생성, 엑셀 붙여넣기, 실시간 미리보기, 메인 표시 여부                                                                                                                                |
 | 게시판             | 공지사항·센터소식·**활동 갤러리(사진 카드형, 메인 표시·메인 비주얼 연동)**·보도자료·자료실 — 편집기(본문 이미지 끌어놓기·붙여넣기·이미지 주소 자동 변환) + 첨부파일 칸(PDF·HWP 등, 새 탭 미리보기) + **체크박스 선택 삭제** |
-| 기후·탄소 뉴스     | 등록한 출처(RSS)에서 하루 네 번 글을 가져와 **검토 대기**에 넣음 → 제목·소개·그림을 고쳐 게시하거나 제외. 지금 수집, 기사 주소로 추가, 수집 출처·제목 단어 관리. 게시한 글만 알림마당 > 기후·탄소 뉴스에 표시               |
+| 기후·탄소 뉴스     | 등록한 출처(RSS)에서 한 시간마다 글을 가져와 **검토 대기**에 넣음 → 제목·소개·그림을 고쳐 게시하거나 제외. 지금 수집, 기사 주소로 추가, 수집 출처·제목 단어 관리. 게시한 글만 알림마당 > 기후·탄소 뉴스에 표시              |
 | 문의 관리          | 답변 등록·수정·삭제, **작성자에게 답변 알림 메일**, 문의 삭제·선택 삭제                                                                                                                                                     |
 | 메뉴 표시 설정     | 대메뉴 전체 / 하위 메뉴별 표시·숨김 (메인 화면 포함 전체 반영, 직접 접근 시 404)                                                                                                                                            |
 | 조직도             | 구성원·소속(선택, 2개 이상일 때만 구분 표시)·업무·연락처 → 센터소개 > 조직·업무                                                                                                                                             |

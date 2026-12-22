@@ -106,12 +106,12 @@ export function parseMceeList(html: string, baseUrl: string): FeedItem[] | null 
   const doc = parseDocument(html);
   const items = DomUtils.getElementsByTagName("tr", doc, true).flatMap((row) => {
     const link = DomUtils.getElementsByTagName("a", row, true).find((a) =>
-      /\/board\/read\.do\?/.test(a.attribs.href ?? ""),
+      /\/board\/read\.do[;?]/.test(a.attribs.href ?? ""),
     );
     const href = resolveHttpUrl(link?.attribs.href, baseUrl);
     if (!link || !href) return [];
     // 목록 쪽 번호·검색 값을 뺀, 바뀌지 않는 주소로 만든다
-    const from = new URL(href);
+    const from = new URL(cleanUrl(href));
     const url = new URL(from.pathname, from.origin);
     for (const key of ["menuId", "boardId", "boardMasterId"])
       url.searchParams.set(key, from.searchParams.get(key) ?? "");
@@ -176,11 +176,12 @@ export function matchesKeywords(title: string, keywords: string): boolean {
 
 const TRACKING = /^(utm_.*|fbclid|gclid|ref|rss)$/i;
 
-/** 광고·유입 추적 값과 #위치를 뺀 주소 */
+/** 광고·유입 추적 값, 접속마다 바뀌는 세션 값(;jsessionid=…), #위치를 뺀 주소 */
 export function cleanUrl(href: string): string {
   const url = new URL(href);
   for (const key of [...url.searchParams.keys()])
     if (TRACKING.test(key)) url.searchParams.delete(key);
+  url.pathname = url.pathname.replace(/;jsessionid=[^/]*/i, "");
   url.hash = "";
   return url.href;
 }
