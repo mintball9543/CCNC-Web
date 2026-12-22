@@ -28,7 +28,7 @@ export const adminUsers = sqliteTable("admin_users", {
   ...timestamps,
 });
 
-/** 게시판 게시글 (공지사항·센터소식·보도자료·자료실) */
+/** 게시판 게시글 (공지사항·정책브리프·활동 갤러리·보도자료·자료실) */
 export const posts = sqliteTable(
   "posts",
   {

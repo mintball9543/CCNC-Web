@@ -4,7 +4,7 @@ import { EmptyState } from "@/components/ui/feedback";
 import { formatDate, formatNumber } from "@/lib/utils/format";
 import type { PostSummary } from "@/types";
 
-/** 사진 카드형 게시판 (센터소식 — 행사·활동 사진) */
+/** 사진 카드형 게시판 (활동 갤러리 — 행사·활동 사진) */
 export function PostGallery({
   posts,
   hrefFor,

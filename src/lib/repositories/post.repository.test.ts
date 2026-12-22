@@ -105,7 +105,7 @@ describe("recordPostView", () => {
 });
 
 describe("searchPublishedPosts", () => {
-  const all = ["notice", "center-news", "gallery", "press", "archive"] as const;
+  const all = ["notice", "policy-brief", "gallery", "press", "archive"] as const;
 
   async function seed() {
     await addPost({
