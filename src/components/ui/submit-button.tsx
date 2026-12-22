@@ -12,18 +12,25 @@ export function SubmitButton({
   variant,
   size,
   className,
+  name,
+  value,
 }: {
   children: React.ReactNode;
   pendingText?: string;
   variant?: ButtonVariant;
   size?: ButtonSize;
   className?: string;
+  /** 버튼이 여러 개인 폼에서 어떤 버튼을 눌렀는지 알리는 값 */
+  name?: string;
+  value?: string;
 }) {
   const status = useFormStatus();
   const pending = status.pending || use(FormPendingContext);
   return (
     <Button
       type="submit"
+      name={name}
+      value={value}
       disabled={pending}
       aria-disabled={pending}
       variant={variant}

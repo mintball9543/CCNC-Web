@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/feedback";
 import { requireAdmin } from "@/lib/auth/guard";
 import { boardList } from "@/lib/config/boards";
 import * as inquiryRepository from "@/lib/repositories/inquiry.repository";
+import * as newsClipRepository from "@/lib/repositories/news-clip.repository";
 import * as popupRepository from "@/lib/repositories/popup.repository";
 import * as postRepository from "@/lib/repositories/post.repository";
 
@@ -24,15 +25,17 @@ export default function AdminDashboardPage() {
 
 async function Dashboard() {
   await requireAdmin();
-  const [postCounts, pendingCount, popups, pending] = await Promise.all([
+  const [postCounts, pendingCount, popups, pending, clipCounts] = await Promise.all([
     postRepository.countPostsByBoard(),
     inquiryRepository.countPendingInquiries(),
     popupRepository.listAllPopups(),
     inquiryRepository.listInquiries({ status: "pending", pageSize: 5 }),
+    newsClipRepository.countClipsByStatus(),
   ]);
   const activePopups = popups.filter((p) => p.isActive).length;
   const stats = [
     { label: "답변 대기 문의", value: pendingCount, href: "/admin/inquiries?status=pending" },
+    { label: "검토 대기 기후·탄소 뉴스", value: clipCounts.pending, href: "/admin/news-clips" },
     { label: "사용 중 팝업", value: `${activePopups} / ${popups.length}`, href: "/admin/popups" },
     ...boardList.map((b) => ({
       label: b.title,

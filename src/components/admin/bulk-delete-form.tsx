@@ -33,7 +33,8 @@ export function BulkDeleteForm({
   extraActions,
   children,
 }: {
-  action: (formData: FormData) => Promise<void>;
+  /** 선택 삭제 동작. 주지 않으면 '선택 삭제' 버튼을 두지 않는다 (extraActions 만 사용) */
+  action?: (formData: FormData) => Promise<void>;
   itemLabel?: string;
   /** 선택 삭제 옆에 둘 다른 선택 작업 버튼 (BulkActionButton) */
   extraActions?: ReactNode;
@@ -92,7 +93,7 @@ export function BulkDeleteForm({
           </p>
           <div className="flex shrink-0 flex-wrap justify-end gap-2">
             {extraActions}
-            <DeleteSelectedButton count={selection.count} itemLabel={itemLabel} />
+            {action && <DeleteSelectedButton count={selection.count} itemLabel={itemLabel} />}
           </div>
         </div>
         {children}

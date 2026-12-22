@@ -20,4 +20,5 @@ export const cacheTags = {
   stats: "stats",
   heroSlides: "hero-slides",
   relatedSites: "related-sites",
+  newsClips: "news-clips",
 } as const;

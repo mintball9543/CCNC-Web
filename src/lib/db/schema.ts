@@ -276,6 +276,49 @@ export const relatedSites = sqliteTable("related_sites", {
   ...timestamps,
 });
 
+/** 기후·탄소 뉴스 수집 출처 (관리자 > 기후·탄소 뉴스 > 수집 출처) */
+export const newsFeeds = sqliteTable("news_feeds", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  url: text("url").notNull().unique(),
+  kind: text("kind", { enum: ["rss", "mcee"] })
+    .notNull()
+    .default("rss"),
+  /** 쉼표로 나눈 단어 — 제목에 하나라도 있으면 가져온다 (비우면 모두) */
+  keywords: text("keywords").notNull().default(""),
+  isEnabled: integer("is_enabled", { mode: "boolean" }).notNull().default(true),
+  lastCheckedAt: integer("last_checked_at", { mode: "timestamp" }),
+  lastAdded: integer("last_added").notNull().default(0),
+  lastError: text("last_error"),
+  ...timestamps,
+});
+
+/** 기후·탄소 뉴스 — 수집한 외부 기사·글. 관리자가 게시(published)한 것만 홈페이지에 나온다 */
+export const newsClips = sqliteTable(
+  "news_clips",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    status: text("status", { enum: ["pending", "published", "rejected"] })
+      .notNull()
+      .default("pending"),
+    title: text("title").notNull(),
+    /** 센터가 쓴 소개 (홈페이지 표시) */
+    summary: text("summary").notNull().default(""),
+    /** 출처가 제공한 원문 앞부분 — 검토용. 게시·제외하면 지운다 */
+    excerpt: text("excerpt").notNull().default(""),
+    url: text("url").notNull(),
+    /** 같은 글 판별용 주소 (http/https·www·추적 값 차이를 없앤 것) */
+    urlKey: text("url_key").notNull().unique(),
+    sourceName: text("source_name").notNull(),
+    /** 기본 그림(/hero/…) 또는 업로드한 /files/{id} */
+    imageUrl: text("image_url").notNull(),
+    /** 기사 날짜 */
+    publishedAt: integer("published_at", { mode: "timestamp" }).notNull(),
+    ...timestamps,
+  },
+  (table) => [index("news_clips_status_idx").on(table.status, table.publishedAt)],
+);
+
 /** 관리자 작업 기록 — 접속 IP·페이지 열람·변경 내역 */
 export const adminAuditLogs = sqliteTable(
   "admin_audit_logs",
