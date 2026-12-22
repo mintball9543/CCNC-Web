@@ -17,6 +17,7 @@ import {
   ListTree,
   MessageCircleQuestion,
   Milestone,
+  Newspaper,
   PanelTop,
   Settings,
   UserCheck,
@@ -46,11 +47,14 @@ const groups = [
   },
   {
     title: "게시판",
-    items: boardList.map((b) => ({
-      href: `/admin/boards/${b.key}`,
-      label: b.title,
-      Icon: FileText,
-    })),
+    items: [
+      ...boardList.map((b) => ({
+        href: `/admin/boards/${b.key}`,
+        label: b.title,
+        Icon: FileText,
+      })),
+      { href: "/admin/news-clips", label: "기후·탄소 뉴스", Icon: Newspaper },
+    ],
   },
   {
     title: "소통",

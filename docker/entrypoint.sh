@@ -55,6 +55,28 @@ export CACHE_REFRESH_TOKEN
   "
 ) &
 
+# 기후·탄소 뉴스 수집: 켠 지 1분 뒤와 그 뒤 1시간마다(NEWS_COLLECT_INTERVAL 초) 등록된 출처를 읽는다.
+# (언론사 RSS 에는 최근 글 50개만 있어, 글이 많은 곳은 두 시간이면 밀려난다)
+# 가져온 글은 관리자가 검토해 게시하기 전까지 홈페이지에 나오지 않는다. (ISSUES.md FEAT-021)
+(
+  sleep 60
+  while true; do
+    node -e "
+      fetch('http://127.0.0.1:' + process.env.PORT + '/api/internal/collect-news', {
+        method: 'POST',
+        headers: { 'x-refresh-token': process.env.CACHE_REFRESH_TOKEN },
+      })
+        .then(async (r) => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const { added, failed } = await r.json();
+          console.log('• 뉴스 수집: 새 글 ' + added + '건' + (failed.length ? ', 읽지 못한 출처 ' + failed.join(', ') : ''));
+        })
+        .catch((e) => console.error('! 뉴스 수집 실패', e.message));
+    " || true
+    sleep "${NEWS_COLLECT_INTERVAL:-3600}"
+  done
+) &
+
 # 서버가 떠 있는 동안 하루에 한 번 백업한다. (BACKUP_INTERVAL 초, 기본 86400)
 if [ -n "$BACKUP_DIR" ]; then
   (

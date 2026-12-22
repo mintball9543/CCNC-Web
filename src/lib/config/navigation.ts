@@ -70,6 +70,7 @@ export const mainNavigation: NavSection[] = [
       { title: "활동 갤러리", href: "/news/gallery" },
       { title: "보도자료", href: "/news/press" },
       { title: "자료실", href: "/news/archive" },
+      { title: "기후·탄소 뉴스", href: "/news/climate" },
       { title: "문의하기", href: "/news/inquiry" },
     ],
   },

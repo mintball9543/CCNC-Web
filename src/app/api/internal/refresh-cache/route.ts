@@ -1,5 +1,5 @@
-import { timingSafeEqual } from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { hasInternalToken } from "@/lib/auth/internal-token";
 import { startupRefreshTags } from "@/lib/cache/refresh";
 
 /**
@@ -11,18 +11,10 @@ import { startupRefreshTags } from "@/lib/cache/refresh";
  * 토큰이 없으면(일반 npm start·개발 서버) 이 주소는 없는 것처럼 404 로 답한다.
  */
 export async function POST(request: Request) {
-  const expected = process.env.CACHE_REFRESH_TOKEN ?? "";
-  const given = request.headers.get("x-refresh-token") ?? "";
-  if (!expected || !sameToken(given, expected)) return new Response(null, { status: 404 });
+  if (!hasInternalToken(request)) return new Response(null, { status: 404 });
 
   const tags = startupRefreshTags();
   for (const tag of tags) revalidateTag(tag, { expire: 0 });
   revalidatePath("/", "layout");
   return Response.json({ refreshed: tags.length });
-}
-
-function sameToken(a: string, b: string): boolean {
-  const left = Buffer.from(a);
-  const right = Buffer.from(b);
-  return left.length === right.length && timingSafeEqual(left, right);
 }
