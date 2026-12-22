@@ -109,6 +109,7 @@ function RelatedSiteFormInner({ site }: { site?: RelatedSite }) {
               onChange={setLogoUrl}
               aspect="aspect-[266/65]"
               fit="contain"
+              allowSvg
               invalid={!!err("logoUrl")}
             />
           </div>
@@ -119,7 +120,8 @@ function RelatedSiteFormInner({ site }: { site?: RelatedSite }) {
           ))}
           <div className="flex items-center gap-3">
             <p className="text-xs text-muted-foreground">
-              가로 266×65 비율(또는 그 2배) 이미지를 권장합니다. 비우면 기관명을 글자로 표시합니다.
+              가로 266×65 비율(또는 그 2배) 이미지를 권장합니다. SVG 도 올릴 수 있습니다. 비우면
+              기관명을 글자로 표시합니다.
             </p>
             {logoUrl && (
               <Button type="button" variant="ghost" size="sm" onClick={() => setLogoUrl("")}>

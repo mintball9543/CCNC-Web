@@ -1,6 +1,7 @@
 import { getSession } from "@/lib/auth/session";
 import * as fileRepository from "@/lib/repositories/file.repository";
 import { readUpload } from "@/lib/uploads/storage";
+import { SVG_RESPONSE_HEADERS } from "@/lib/uploads/svg";
 
 /**
  * 업로드 파일 제공.
@@ -39,6 +40,7 @@ export async function GET(request: Request, { params }: RouteContext<"/files/[id
       "Content-Disposition": `${disposition}; filename="${encodedName}"; filename*=UTF-8''${encodedName}`,
       "Cache-Control": isPublished === false ? "private, no-store" : "public, max-age=86400",
       "X-Content-Type-Options": "nosniff",
+      ...(file.mimeType.startsWith("image/svg+xml") && SVG_RESPONSE_HEADERS),
     },
   });
 }

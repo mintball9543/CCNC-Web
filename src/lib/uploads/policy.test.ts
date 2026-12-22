@@ -27,7 +27,7 @@ describe("checkUpload", () => {
     expect(checkUpload("evil.png", 100, pdf, "image").ok).toBe(false);
   });
 
-  it("SVG·HTML 거부", () => {
+  it("일반 이미지·첨부에서는 SVG·HTML 거부", () => {
     expect(checkUpload("x.svg", 10, new TextEncoder().encode("<svg"), "image").ok).toBe(false);
     expect(checkUpload("x.html", 10, new TextEncoder().encode("<html"), "attachment").ok).toBe(
       false,

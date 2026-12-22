@@ -8,7 +8,7 @@ import type { UploadedFile } from "@/types";
 
 /**
  * 관리자 파일 업로드 (본문 이미지 · 첨부파일 · 메인 비주얼)
- * multipart/form-data: file, kind("image" | "attachment")
+ * multipart/form-data: file, kind("image" | "logo" | "attachment")
  */
 export async function POST(request: Request) {
   if (!isSameOrigin(request.headers)) {
@@ -25,11 +25,12 @@ export async function POST(request: Request) {
   }
 
   const file = formData.get("file");
-  const kind: UploadKind = formData.get("kind") === "attachment" ? "attachment" : "image";
+  const requested = formData.get("kind");
+  const kind: UploadKind = requested === "attachment" || requested === "logo" ? requested : "image";
   if (!(file instanceof File)) return Response.json({ error: "파일이 없습니다." }, { status: 400 });
 
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const check = checkUpload(file.name, file.size, bytes.subarray(0, 4096), kind);
+  const check = checkUpload(file.name, file.size, bytes, kind);
   if (!check.ok) return Response.json({ error: check.error }, { status: 400 });
 
   const storageKey = await saveUpload(bytes, check.extension);
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
     originalName: file.name.normalize("NFC").slice(0, 200),
     mimeType: check.mime,
     size: file.size,
-    kind,
+    kind: kind === "attachment" ? "attachment" : "image",
   });
 
   const body: UploadedFile = {

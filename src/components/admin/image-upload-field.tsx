@@ -17,6 +17,7 @@ export function ImageUploadField({
   invalid,
   aspect = "aspect-[16/7]",
   fit = "cover",
+  allowSvg = false,
 }: {
   name: string;
   defaultValue?: string;
@@ -27,6 +28,8 @@ export function ImageUploadField({
   aspect?: string;
   /** cover: 칸을 가득 채움(사진) / contain: 잘리지 않게 전체 표시(로고) */
   fit?: "cover" | "contain";
+  /** SVG 도 받기 (로고용) */
+  allowSvg?: boolean;
 }) {
   const [innerUrl, setInnerUrl] = useState(defaultValue ?? "");
   const url = value ?? innerUrl;
@@ -46,7 +49,7 @@ export function ImageUploadField({
     setBusy(true);
     setError(null);
     try {
-      setUrl((await uploadFile(file, "image")).url);
+      setUrl((await uploadFile(file, allowSvg ? "logo" : "image")).url);
     } catch (e) {
       setError(e instanceof Error ? e.message : "업로드 실패");
     } finally {
@@ -93,7 +96,9 @@ export function ImageUploadField({
         ) : (
           <span className="flex flex-col items-center gap-2">
             <ImagePlus className="size-6" aria-hidden />
-            사진을 끌어다 놓거나 눌러서 선택 (JPG·PNG·WEBP, 10MB 이하)
+            {allowSvg
+              ? "로고를 끌어다 놓거나 눌러서 선택 (SVG·PNG·JPG·WEBP, 10MB 이하)"
+              : "사진을 끌어다 놓거나 눌러서 선택 (JPG·PNG·WEBP, 10MB 이하)"}
           </span>
         )}
         {busy && (
@@ -105,7 +110,7 @@ export function ImageUploadField({
       <input
         ref={inputRef}
         type="file"
-        accept="image/png,image/jpeg,image/webp,image/gif"
+        accept={`image/png,image/jpeg,image/webp,image/gif${allowSvg ? ",image/svg+xml,.svg" : ""}`}
         hidden
         onChange={(e) => {
           void handle(e.target.files?.[0]);

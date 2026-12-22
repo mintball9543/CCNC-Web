@@ -211,7 +211,7 @@ GNB·모바일 메뉴·LNB·브레드크럼·페이지 제목·sitemap.xml이 �
 ### 업로드 파일
 
 - 저장 위치: `data/uploads/` (공개 폴더 밖, `/files/{id}` 라우트로만 제공). `UPLOAD_DIR` 환경 변수로 변경 가능 — **백업 대상**입니다.
-- 허용 형식: 이미지(JPG·PNG·GIF·WEBP, 10MB) / 첨부(PDF·HWP·HWPX·DOC(X)·XLS(X)·PPT(X)·ZIP·TXT·CSV, 50MB). 확장자와 파일 시그니처를 함께 검사해 위장 파일을 차단하며 SVG·HTML 은 받지 않습니다.
+- 허용 형식: 이미지(JPG·PNG·GIF·WEBP, 10MB) / 첨부(PDF·HWP·HWPX·DOC(X)·XLS(X)·PPT(X)·ZIP·TXT·CSV, 50MB). 확장자와 파일 시그니처를 함께 검사해 위장 파일을 차단하며 HTML 은 받지 않습니다. SVG 는 **관련 사이트 로고**에서만 받고, 스크립트·이벤트 속성 등이 있으면 거부합니다. 제공할 때도 CSP 로 스크립트 실행을 막습니다 (`src/lib/uploads/svg.ts`).
 - 미리보기: PDF·이미지·TXT 는 브라우저 기본 뷰어, HWP 는 hwp.js, 그 외는 다운로드.
 
 ## CI / 브랜드 · 다크모드
